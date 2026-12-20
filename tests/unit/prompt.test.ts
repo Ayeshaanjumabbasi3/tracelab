@@ -34,3 +34,16 @@ it('rejects unsupported requests and inconsistent inputs before grading', () => 
   ])
     expect(() => interpret(q)).toThrow()
 })
+it('repairs collapsed OCR pairs with an explicit review note', () => {
+  const q = interpret('BFS from A.\nEdges: AB,BC')
+  expect(q.notes.join(' ')).toContain('two-letter pairs')
+  expect(q.graph.edges).toEqual([
+    ['A', 'B'],
+    ['B', 'C'],
+  ])
+})
+it('allows isolated roots and does not treat a label prefix as a target', () => {
+  const q = interpret('DFS from TOM.\nVertices: TOM K\nEdges:')
+  expect(q.rules.scope).toBe('reachable')
+  expect(q.graph.edges).toEqual([])
+})

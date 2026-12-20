@@ -15,7 +15,10 @@ const pair = /\( *([A-Z0-9_]{1,8}) *, *([A-Z0-9_]{1,8}) *\)/g
 export function interpret(text: string): Draft {
   if (!text.trim() || text.length > 12000)
     throw new Error('Enter a question up to 12,000 characters.')
-  const s = normalize(text).replaceAll('\r', '')
+  const s = normalize(text)
+    .replaceAll('\r', '')
+    .replaceAll(/\t/g, ' ')
+    .replaceAll(/ +/g, ' ')
   const notes: string[] = []
   const dfs = /\b(DFS|DEPTH[- ]FIRST|POSTORDER|PREORDER|STACK)\b/.test(s)
   const bfs = /\b(BFS|BREADTH[- ]FIRST|QUEUE|SHORTEST|DISTANCE|LEVEL)\b/.test(s)
@@ -59,7 +62,7 @@ export function interpret(text: string): Draft {
     input = lists.join('\n')
     format = 'list'
   } else {
-    const section = s.match(/\b(?:EDGES?) *(?::|=|ARE|IS)? *([^.;}\n]+)/)?.[1]
+    const section = s.match(/\bEDGES? ?(?::|=|ARE |IS ) ?([^.;}\n]+)/)?.[1]
     const pairs = [...s.matchAll(pair)].map((m) => m[1] + ' ' + m[2])
     const lines = s
       .split('\n')
@@ -75,16 +78,25 @@ export function interpret(text: string): Draft {
     else input = lines.join(',')
     if (!input && /(?:,|→|->)/.test(s)) input = s
   }
-  if (!input.trim())
+  if (format === 'edges' && input.trim()) {
+    const parts = input.split(',').map((v) => v.trim())
+    if (parts.every((v) => /^[A-Z]{2}$/.test(v))) {
+      input = parts.map((v) => v[0] + ' ' + v[1]).join(',')
+      notes.push(
+        'Read two-letter pairs as separate vertices. Check the diagram.',
+      )
+    }
+  }
+  if (!input.trim() && !vertices.trim())
     throw new Error(
       'No graph found. Add a line like “Edges: A-B, A-C, B-D” or use My own graph.',
     )
   const graph = parseGraph(format, input, vertices, directed)
   const src = s.match(
-    /\b(?:START(?:ING)?(?: +(?:AT|FROM|WITH))?|FROM|SOURCE|ROOT) *(?:[:=] *)?(?:(?:NODE|VERTEX) +)?([A-Z0-9_]+)\b/,
+    /\b(?:START(?:ING)?(?: +(?:AT|FROM|WITH))?|FROM|SOURCE|ROOT)\b *(?:[:=] *)?(?:(?:NODE|VERTEX) +)?([A-Z0-9_]+)\b/,
   )?.[1]
   const target = s.match(
-    /\b(?:TO|TARGET|GOAL|UNTIL|REACH(?:ING)?|PARENT OF) *(?:[:=] *)?(?:(?:NODE|VERTEX) +)?([A-Z0-9_]+)\b/,
+    /\b(?:TO|TARGET|GOAL|UNTIL|REACH(?:ING)?|PARENT OF)\b *(?:[:=] *)?(?:(?:NODE|VERTEX) +)?([A-Z0-9_]+)\b/,
   )?.[1]
   if (src && !graph.adjacent.has(src))
     throw new Error('Start ' + src + ' is missing. Check the vertex names.')
