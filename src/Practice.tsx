@@ -38,8 +38,8 @@ function saved() {
 }
 export function useProgress() {
   const [history, setHistory] = useState(() => saved() ?? [])
-  const [remember, enable] = useState(() => saved() !== null)
-  const [storageError, setError] = useState(false)
+  const [remember, setRemember] = useState(() => saved() !== null)
+  const [storageError, setStorageError] = useState(false)
   const counted = useRef(false)
   const helped = useRef(false)
   function reset() {
@@ -48,25 +48,26 @@ export function useProgress() {
   }
   function persist(next: Entry[], keep: boolean) {
     setHistory(next)
-    enable(keep)
+    setRemember(keep)
     try {
       if (keep) localStorage.setItem(key, JSON.stringify(next))
       else localStorage.removeItem(key)
-      setError(false)
+      setStorageError(false)
     } catch {
-      enable(false)
-      setError(true)
+      setRemember(false)
+      setStorageError(true)
     }
   }
   function record(algorithm: Algorithm, reason?: string, topic?: Topic) {
     if (counted.current) return
     counted.current = true
+    const solved = helped.current ? 'assisted' : 'independent'
     const entry: Entry = {
       algorithm,
       topic: reason
         ? focusFor(reason, algorithm)
         : (topic ?? focusFor('', algorithm)),
-      result: reason ? 'miss' : helped.current ? 'assisted' : 'independent',
+      result: reason ? 'miss' : solved,
     }
     const next = [...history, entry].slice(-50)
     if (remember) persist(next, true)
@@ -89,12 +90,12 @@ export function Practice({
   start,
   progress,
   ur,
-}: {
+}: Readonly<{
   algorithm: Algorithm
   start: (c: Challenge) => void
   progress: ReturnType<typeof useProgress>
   ur: boolean
-}) {
+}>) {
   const t = (a: string, b: string) => (ur ? b : a)
   const { history, remember, persist, storageError } = progress
   const [level, setLevel] = useState<Level>('Medium')
@@ -116,7 +117,7 @@ export function Practice({
         <h2>{t('Build a practice round', 'Naya sawaal banayein')}</h2>
         <div className="settings">
           <label>
-            Search
+            <span>Search</span>
             <select
               value={method}
               onChange={(e) => {
@@ -130,7 +131,7 @@ export function Practice({
             </select>
           </label>
           <label>
-            Difficulty
+            <span>Difficulty</span>
             <select
               value={level}
               onChange={(e) => setLevel(e.target.value as Level)}
@@ -141,7 +142,7 @@ export function Practice({
             </select>
           </label>
           <label>
-            Practise
+            <span>Practise</span>
             <select
               value={topic}
               onChange={(e) => setTopic(e.target.value as Topic)}
@@ -187,7 +188,7 @@ export function Practice({
           </button>
         </div>
         <label className="column">
-          Practice code
+          <span>Practice code</span>
           <input
             value={value}
             onChange={(e) => {
@@ -269,7 +270,7 @@ export function Practice({
             checked={remember}
             onChange={() => persist(history, !remember)}
           />
-          Remember scores on this device
+          <span>Remember scores on this device</span>
         </label>
         <small>
           Only the search, skill and outcome are saved. Turning this off removes

@@ -667,9 +667,6 @@ details:has(+ .solution) {
   border: 1px solid #984321;
   font-size: 12px;
 }
-button:disabled:not(.node) {
-  cursor: default;
-}
 .tabs,
 .toolbar,
 .contrast,

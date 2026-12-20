@@ -10,11 +10,17 @@ type Props = {
   ur: boolean
   close: () => void
 }
-export function Comparison({ graph, rules, positions, ur, close }: Props) {
+export function Comparison({
+  graph,
+  rules,
+  positions,
+  ur,
+  close,
+}: Readonly<Props>) {
   const t = (a: string, b: string) => (ur ? b : a)
-  const [step, seek] = useState(0)
+  const [step, setStep] = useState(0)
   const [speed, setSpeed] = useState(1000)
-  const [playing, play] = useState(false)
+  const [playing, setPlaying] = useState(false)
   const runs = useMemo(
     () =>
       (['BFS', 'DFS'] as const).map((algorithm) =>
@@ -29,16 +35,18 @@ export function Comparison({ graph, rules, positions, ur, close }: Props) {
   useEffect(() => {
     if (!playing) return
     if (step >= length) {
-      play(false)
+      setPlaying(false)
       return
     }
-    const timer = window.setTimeout(() => seek(step + 1), speed)
+    const timer = window.setTimeout(() => setStep(step + 1), speed)
     return () => window.clearTimeout(timer)
   }, [playing, step, speed, length])
   function go(i: number) {
-    play(false)
-    seek(i)
+    setPlaying(false)
+    setStep(i)
   }
+  const playLabel =
+    step === length ? t('Replay', 'Dobara') : t('Play', 'Chalayein')
   return (
     <div className="comparison">
       <div className="row">
@@ -60,15 +68,11 @@ export function Comparison({ graph, rules, positions, ur, close }: Props) {
           type="button"
           className="primary"
           onClick={() => {
-            if (step === length) seek(0)
-            play(!playing)
+            if (step === length) setStep(0)
+            setPlaying(!playing)
           }}
         >
-          {playing
-            ? t('Pause', 'Rokein')
-            : step === length
-              ? t('Replay', 'Dobara')
-              : t('Play', 'Chalayein')}
+          {playing ? t('Pause', 'Rokein') : playLabel}
         </button>
         <button
           type="button"
@@ -123,6 +127,10 @@ export function Comparison({ graph, rules, positions, ur, close }: Props) {
             current = visited.at(-1),
             frame = run.frames[visited.length],
             before = run.frames[visited.length - 1]
+          const visitLabel = current
+            ? t('Visited ', 'Visit ') + current
+            : t('Ready', 'Tayyar')
+          const stopped = step > run.visits.length
           const segment = i
             ? frame.finished.slice(before?.finished.length ?? 0)
             : frame.frontier.filter((v) => !before?.frontier.includes(v))
@@ -130,13 +138,7 @@ export function Comparison({ graph, rules, positions, ur, close }: Props) {
             <section key={i ? 'DFS' : 'BFS'}>
               <div className="row">
                 <h2>{i ? 'DFS' : 'BFS'}</h2>
-                <b>
-                  {step > run.visits.length
-                    ? t('Stopped', 'Mukammal')
-                    : current
-                      ? t('Visited ', 'Visit ') + current
-                      : t('Ready', 'Tayyar')}
-                </b>
+                <b>{stopped ? t('Stopped', 'Mukammal') : visitLabel}</b>
               </div>
               <Diagram
                 graph={graph}
@@ -144,14 +146,9 @@ export function Comparison({ graph, rules, positions, ur, close }: Props) {
                 disabled
                 pick={() => undefined}
                 state={(n) => {
-                  const kind =
-                    n === current
-                      ? 'current'
-                      : frame.frontier.includes(n)
-                        ? 'queued'
-                        : visited.includes(n)
-                          ? 'visited'
-                          : 'unseen'
+                  if (n === current) return ['current', 'current']
+                  if (frame.frontier.includes(n)) return ['queued', 'queued']
+                  const kind = visited.includes(n) ? 'visited' : 'unseen'
                   return [kind, kind]
                 }}
               />
@@ -164,7 +161,7 @@ export function Comparison({ graph, rules, positions, ur, close }: Props) {
                   {i
                     ? t('Returned from ', 'Wapas ')
                     : t('Enqueued ', 'Queue mein ')}
-                  {segment.join(', ') || '–'}
+                  {stopped || !step ? '–' : segment.join(', ') || '–'}
                 </p>
               </div>
               <small>

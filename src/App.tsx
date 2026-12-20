@@ -38,7 +38,12 @@ export default function App() {
   const [challenge, setChallenge] = useState<Challenge>()
   const [generated, setGenerated] = useState<Graph>()
   const progress = useProgress()
-  const g = index === -2 ? generated! : index < 0 ? custom! : examples[index]
+  function graphAt(i: number) {
+    if (i === -2) return generated!
+    if (i < 0) return custom!
+    return examples[i]
+  }
+  const g = graphAt(index)
   const [rules, setRules] = useState<Rules>({ ...initialRules, target: 'F' })
   const [task, setTask] = useState<Task>('visit')
   const [step, setStep] = useState(1)
@@ -598,14 +603,7 @@ export default function App() {
                         value={index}
                         onChange={(e) => {
                           const i = +e.target.value
-                          load(
-                            i,
-                            i === -2
-                              ? generated!
-                              : i < 0
-                                ? custom!
-                                : examples[i],
-                          )
+                          load(i, graphAt(i))
                         }}
                       >
                         {generated && (

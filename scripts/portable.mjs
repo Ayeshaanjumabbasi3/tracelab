@@ -37,7 +37,7 @@ html = html
     /<script type="module"[^>]*><\/script>/,
     () =>
       '<script type="module">' +
-      js.replaceAll(/<\/script/gi, '<\\/script') +
+      js.replaceAll(/<\/script/gi, String.raw`<\/script`) +
       '</script>',
   )
 writeFileSync('portable/TraceLab-Day3.html', html)

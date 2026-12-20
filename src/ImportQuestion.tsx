@@ -9,7 +9,7 @@ import { tokens } from './engine/graph'
 const sample =
   'Run DFS from A in ascending order on this undirected graph.\nEdges: A-B, A-C, B-D, C-D, D-E'
 type Props = { apply: (draft: Draft) => void; close: () => void; ur: boolean }
-export default function ImportQuestion({ apply, close, ur }: Props) {
+export default function ImportQuestion({ apply, close, ur }: Readonly<Props>) {
   const t = (en: string, roman: string) => (ur ? roman : en)
   const [text, setText] = useState('')
   const [draft, setDraft] = useState<Draft>()
@@ -219,11 +219,13 @@ export default function ImportQuestion({ apply, close, ur }: Props) {
               </button>
             </div>
           )}
-          <small role="status">{busy || notice}</small>
+          <small>
+            <output>{busy || notice}</output>
+          </small>
           {points.length > 0 && (
             <>
               <label>
-                Labels in marker order
+                <span>Labels in marker order</span>
                 <input
                   value={names}
                   onChange={(e) => setNames(e.target.value)}
