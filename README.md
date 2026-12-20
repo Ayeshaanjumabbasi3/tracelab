@@ -2,6 +2,25 @@
 
 TraceLab checks BFS and recursive DFS answers on graphs you draw or paste. Enter a full visit order or choose one node at a time. TraceLab stops at the first mistake so you can correct it without restarting.
 
+## Take a graph exam
+
+Choose **Exam studio**. Start with the current graph, generate a new one or enter an exam code such as `EX-M-42`. A code reproduces a generated graph and its rules. Classmates can set their own time limits. To work from a worksheet, confirm the imported graph first and choose **Current graph**.
+
+| Section | What to submit |
+| --- | --- |
+| Visit orders | BFS dequeue order and recursive DFS preorder from the start |
+| Queue and stack | BFS front to back and DFS bottom to top after all forced returns |
+| Shortest route | Number of edges and any shortest path, or a hyphen in both fields if unreachable |
+| DFS timestamps | Parent, discovery time and finish time for the displayed vertices |
+| DFS forest | Classify the displayed edges or count trees on an edgeless graph |
+| Cycle check | A yes or no answer with a simple cycle, any topological order for a directed acyclic graph, or a hyphen for an undirected forest |
+
+The first three sections use the reachable component. The last three use the entire graph. Start the DFS clock at 1 and advance once per entry and exit. Restart in the selected vertex order after a component ends. For an empty queue, stack or root parent, enter `-`. The exam uses fixed tie rules for reproducible tables. Flexible Solve settings default to ascending in the exam.
+
+**Try the first graph.** With A as the start and ascending order, the first BFS queue is B C. The recursive DFS stack is A. Each field earns one mark. Flag a section to review later. Submit to see the score, explanations and examples, then retry just the missed sections without a timer.
+
+Print a blank worksheet during a round or print the marked review after submission. An exam stays in this tab while you use the other views. A timed round continues in the background and locks at its deadline. Refreshing, closing the tab or starting a retry discards the active attempt. This is a self-study tool. There is no proctoring, account or server-side grade storage.
+
 ## Bring a question from your worksheet
 
 1. Choose **+ My own graph**. Paste the edges below, leave **Directed** unchecked and choose **Use this graph**.
@@ -80,7 +99,7 @@ The build includes TypeScript checks. Playwright serves the production build. On
 
 ## Offline edition
 
-Run `npm run portable` to build `portable/TraceLab-Day3.html`. Open it in a current desktop Chromium browser. The standalone page includes PDF rendering, the OCR worker and English model so it also works without a server. The regular web build loads the reader separately.
+Run `npm run portable` to build `portable/TraceLab-Day4.html`. Open it in a current desktop Chromium browser. The standalone page includes PDF rendering, the OCR worker and English model so it also works without a server. The regular web build loads the reader separately.
 
 ## Design
 

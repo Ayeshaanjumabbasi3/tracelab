@@ -1,3 +1,4 @@
+import { Studio } from './exam/Studio'
 import { Practice, useProgress } from './Practice'
 import ImportQuestion from './ImportQuestion'
 import { Comparison } from './Comparison'
@@ -32,9 +33,9 @@ export default function App() {
   const [editing, setEditing] = useState(false)
   const [custom, setCustom] = useState<Graph>()
   const [index, setIndex] = useState(0)
-  const [view, setView] = useState<'solve' | 'import' | 'compare' | 'practice'>(
-    'solve',
-  )
+  const [view, setView] = useState<
+    'solve' | 'import' | 'compare' | 'practice' | 'exam'
+  >('solve')
   const [challenge, setChallenge] = useState<Challenge>()
   const [generated, setGenerated] = useState<Graph>()
   const progress = useProgress()
@@ -329,7 +330,7 @@ export default function App() {
       </header>
       <main className="wrap">
         <nav className="tabs" aria-label="Workspace">
-          {(['solve', 'import', 'compare', 'practice'] as const).map(
+          {(['solve', 'import', 'compare', 'practice', 'exam'] as const).map(
             (item, i) => (
               <button
                 type="button"
@@ -343,18 +344,32 @@ export default function App() {
               >
                 {
                   (ur
-                    ? ['Hal karein', 'Sawaal daalein', 'Muqabla', 'Practice']
+                    ? [
+                        'Hal karein',
+                        'Sawaal daalein',
+                        'Muqabla',
+                        'Practice',
+                        'Imtihaan',
+                      ]
                     : [
                         'Solve',
                         'Import question',
                         'Compare BFS & DFS',
                         'Practice lab',
+                        'Exam studio',
                       ])[i]
                 }
               </button>
             ),
           )}
         </nav>
+        <Studio
+          graph={g}
+          rules={rules}
+          ur={ur}
+          active={view === 'exam'}
+          onBegin={() => progress.assisted()}
+        />
         {view === 'import' && (
           <ImportQuestion
             ur={ur}

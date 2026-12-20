@@ -1,0 +1,275 @@
+.studio {
+  padding-bottom: 50px;
+  overflow-wrap: anywhere;
+}
+.exam-head,
+.exam-rule,
+.exam-work nav,
+.source {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.exam-head,
+.exam-rule {
+  justify-content: space-between;
+}
+.studio .eyebrow {
+  margin: 0 0 8px;
+}
+.exam-head {
+  margin: 28px 0 22px;
+}
+.studio h1 {
+  font-size: clamp(32px, 4vw, 48px);
+}
+.exam-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 18px;
+}
+.exam-card {
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  padding: 24px;
+  background: white;
+  min-width: 0;
+}
+.studio h2 {
+  font:
+    normal 29px/1.15 Georgia,
+    serif;
+  letter-spacing: -0.6px;
+  margin: 0;
+}
+.studio label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  min-width: 0;
+}
+.studio select,
+.studio input {
+  background: white;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #a4bcb5;
+  border-radius: 9px;
+  color: var(--ink);
+  min-height: 44px;
+  padding: 8px 10px;
+  font: 550 16px system-ui;
+}
+.exam-settings {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+}
+.exam-settings label:last-child {
+  grid-column: 1/-1;
+}
+.exam-note {
+  background: #e8f4eb;
+  border-radius: 10px;
+  padding: 14px;
+  color: #18493e;
+  font-size: 14px;
+}
+.exam-note p,
+.exam-note .toolbar {
+  margin-top: 8px;
+}
+.studio button[aria-pressed='true'] {
+  background: #ceeedf;
+  color: #123c39;
+  border-color: #398467;
+}
+.studio nav button[aria-pressed='true'],
+.source button[aria-pressed='true'] {
+  color: white;
+  background: var(--ink);
+}
+.source button {
+  flex: 1 1 auto;
+  padding: 0 10px;
+}
+.reference {
+  position: sticky;
+  top: 12px;
+}
+.reference .canvas {
+  margin: 16px 0;
+}
+.reference details,
+.exam-review details {
+  margin: 12px 0 0;
+  padding: 14px;
+}
+.reference details p {
+  margin-top: 4px;
+}
+.reference details p:first-of-type {
+  margin: 12px 0;
+}
+.exam-rule {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  font-size: 14px;
+}
+.syllabus {
+  background: #113c39;
+  color: white;
+}
+.syllabus small,
+.syllabus .eyebrow {
+  color: #c9edda;
+}
+.syllabus li {
+  padding: 12px 4px;
+  border-bottom: 1px solid #43635d;
+}
+.timer {
+  background: var(--ink);
+  color: white;
+  padding: 12px 21px;
+  border-radius: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.timer small {
+  color: #d8f7e8;
+}
+.timer strong {
+  font-size: 25px;
+}
+.timer[data-urgent='true'] {
+  background: #8c300b;
+}
+.studio progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  accent-color: var(--green);
+  margin: 14px 0;
+}
+.exam-work {
+  gap: 14px;
+}
+.exam-work nav {
+  gap: 6px;
+}
+.exam-work nav button {
+  flex: 1;
+  padding: 0 6px;
+}
+.exam-work .eyebrow {
+  margin: 0;
+}
+.exam-inputs {
+  display: grid;
+  gap: 12px;
+}
+.exam-scroll {
+  overflow-x: auto;
+}
+.exam-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+.exam-scroll td,
+.exam-scroll th {
+  padding: 5px;
+}
+.exam-scroll th {
+  white-space: nowrap;
+}
+.exam-scroll thead {
+  color: #35665c;
+  background: #eaf4ec;
+}
+.exam-scroll td input {
+  min-width: 64px;
+}
+.review-tools {
+  margin-bottom: 14px;
+}
+.exam-review summary {
+  padding: 4px;
+}
+.exam-mark {
+  padding: 14px;
+  margin-top: 12px;
+  border-radius: 10px;
+  background: #e6f6ec;
+  font-size: 14px;
+}
+.exam-mark[data-correct='false'] {
+  background: #fff1e6;
+  color: #892e09;
+}
+.exam-mark p,
+.exam-mark small {
+  margin-top: 5px;
+}
+.paper-copy {
+  display: none;
+}
+@media (max-width: 800px) {
+  .exam-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reference {
+    position: static;
+  }
+  .exam-card {
+    padding: 15px;
+  }
+  .reference .canvas {
+    max-height: 310px;
+  }
+  .studio .row {
+    flex-wrap: wrap;
+  }
+  .source {
+    gap: 4px;
+  }
+  .source button {
+    font-size: 13px;
+  }
+  .timer {
+    padding: 8px 12px;
+  }
+  .timer strong {
+    font-size: 20px;
+  }
+}
+@media print {
+  body:has(.studio) {
+    background: white;
+    color: black;
+  }
+  body:has(.studio) header,
+  body:has(.studio) .tabs,
+  .studio .screen-copy {
+    display: none;
+  }
+  .paper-copy {
+    display: block;
+    font-size: 11pt;
+  }
+  .paper-copy h3 {
+    break-after: avoid;
+    margin-bottom: 4px;
+  }
+  .print-field {
+    min-height: 10mm;
+    break-inside: avoid;
+    border-bottom: 1px solid #999;
+    padding: 5px 0;
+  }
+}
