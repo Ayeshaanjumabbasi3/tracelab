@@ -18,7 +18,7 @@ it('replays codes and verifies graph properties across 600 exercises', () => {
         expect(generate(decode(code(c))).graph.edges).toEqual(graph.edges)
         const bfs = traverse(graph, rules, [], true)
         const dfs = traverse(graph, { ...rules, algorithm: 'DFS' }, [], true)
-        expect(bfs.visits.length).toBe(
+        expect(bfs.visits).toHaveLength(
           graph.labels.length - Number(topic === 'Stopping'),
         )
         expect(new Set(dfs.visits)).toEqual(new Set(bfs.visits))

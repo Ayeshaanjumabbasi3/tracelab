@@ -1,5 +1,5 @@
 import { normalize, parseGraph, type Graph, type Format } from './graph'
-import { initialRules, type Rules } from './traverse'
+import { initialRules, traverse, type Rules } from './traverse'
 import type { Task } from './questions'
 
 export type Draft = {
@@ -11,15 +11,7 @@ export type Draft = {
 }
 const pair = /\( *([A-Z0-9_]{1,8}) *, *([A-Z0-9_]{1,8}) *\)/g
 
-// A constrained worksheet grammar. Always show its interpretation before use.
-export function interpret(text: string): Draft {
-  if (!text.trim() || text.length > 12000)
-    throw new Error('Enter a question up to 12,000 characters.')
-  const s = normalize(text)
-    .replaceAll('\r', '')
-    .replaceAll(/\t/g, ' ')
-    .replaceAll(/ +/g, ' ')
-  const notes: string[] = []
+function searchRules(s: string, notes: string[]) {
   const dfs = /\b(DFS|DEPTH[- ]FIRST|POSTORDER|PREORDER|STACK)\b/.test(s)
   const bfs = /\b(BFS|BREADTH[- ]FIRST|QUEUE|SHORTEST|DISTANCE|LEVEL)\b/.test(s)
   if (dfs && bfs)
@@ -37,6 +29,40 @@ export function interpret(text: string): Draft {
     )
   if (!directed && !/\bUNDIRECTED\b/.test(s))
     notes.push('Assumed undirected edges.')
+
+  return { algorithm, directed } as const
+}
+function edgeRows(s: string, notes: string[]) {
+  let input = ''
+  const section = /\bEDGES? ?(?::|=|ARE |IS ) ?([^.;}\n]+)/.exec(s)?.[1]
+  const pairs = [...s.matchAll(pair)].map((m) => m[1] + ' ' + m[2])
+  const lines = s
+    .split('\n')
+    .map((row) => row.trim())
+    .filter(
+      (row) =>
+        /^[A-Z0-9_]{1,8}(?: +| *[→–-]>? *)[A-Z0-9_]{1,8}$/.test(row) &&
+        !/^(BFS|DFS|START|TARGET|FROM|SOURCE|QUESTION) /.test(row),
+    )
+  if (pairs.length) input = pairs.join(',')
+  else if (section)
+    input = section.replaceAll(/[{}]/g, '').replaceAll(/\bAND\b/g, ',')
+  else input = lines.join(',')
+  if (!input && /(?:,|→|->)/.test(s)) input = s
+
+  if (input.trim()) {
+    const parts = input.split(',').map((v) => v.trim())
+    if (parts.every((v) => /^[A-Z]{2}$/.test(v))) {
+      input = parts.map((v) => v[0] + ' ' + v[1]).join(',')
+      notes.push(
+        'Read two-letter pairs as separate vertices. Check the diagram.',
+      )
+    }
+  }
+
+  return input
+}
+function readGraph(s: string, directed: boolean, notes: string[]) {
   const vertices =
     s
       .match(/\b(?:VERTICES|NODES) *[:=] *([^.;\n}]+)/)?.[1]
@@ -62,45 +88,36 @@ export function interpret(text: string): Draft {
     input = lists.join('\n')
     format = 'list'
   } else {
-    const section = s.match(/\bEDGES? ?(?::|=|ARE |IS ) ?([^.;}\n]+)/)?.[1]
-    const pairs = [...s.matchAll(pair)].map((m) => m[1] + ' ' + m[2])
-    const lines = s
-      .split('\n')
-      .map((row) => row.trim())
-      .filter(
-        (row) =>
-          /^[A-Z0-9_]{1,8}(?: +| *[→–-]>? *)[A-Z0-9_]{1,8}$/.test(row) &&
-          !/^(BFS|DFS|START|TARGET|FROM|SOURCE|QUESTION) /.test(row),
-      )
-    if (pairs.length) input = pairs.join(',')
-    else if (section)
-      input = section.replaceAll(/[{}]/g, '').replaceAll(/\bAND\b/g, ',')
-    else input = lines.join(',')
-    if (!input && /(?:,|→|->)/.test(s)) input = s
-  }
-  if (format === 'edges' && input.trim()) {
-    const parts = input.split(',').map((v) => v.trim())
-    if (parts.every((v) => /^[A-Z]{2}$/.test(v))) {
-      input = parts.map((v) => v[0] + ' ' + v[1]).join(',')
-      notes.push(
-        'Read two-letter pairs as separate vertices. Check the diagram.',
-      )
-    }
+    input = edgeRows(s, notes)
   }
   if (!input.trim() && !vertices.trim())
     throw new Error(
       'No graph found. Add a line like “Edges: A-B, A-C, B-D” or use My own graph.',
     )
-  const graph = parseGraph(format, input, vertices, directed)
-  const src = s.match(
-    /\b(?:START(?:ING)?(?: +(?:AT|FROM|WITH))?|FROM|SOURCE|ROOT)\b *(?:[:=] *)?(?:(?:NODE|VERTEX) +)?([A-Z0-9_]+)\b/,
-  )?.[1]
-  const target = s.match(
-    /\b(?:TO|TARGET|GOAL|UNTIL|REACH(?:ING)?|PARENT OF)\b *(?:[:=] *)?(?:(?:NODE|VERTEX) +)?([A-Z0-9_]+)\b/,
-  )?.[1]
+
+  return parseGraph(format, input, vertices, directed)
+}
+
+function readEndpoints(s: string, graph: Graph, notes: string[]) {
+  const from = s.replaceAll(/\bSTART(?:ING)? (?:AT|FROM|WITH)\b/g, 'FROM')
+  const src =
+    /\b(?:START|STARTING|FROM|SOURCE|ROOT)\b ?[:=]? ?(?:(?:NODE|VERTEX) )?([A-Z0-9_]+)\b/.exec(
+      from,
+    )?.[1]
+  const targetText = s.replaceAll(/\b(?:REACHING|PARENT OF)\b/g, 'TARGET')
+  const target =
+    /\b(?:TO|TARGET|GOAL|UNTIL|REACH)\b ?[:=]? ?(?:(?:NODE|VERTEX) )?([A-Z0-9_]+)\b/.exec(
+      targetText,
+    )?.[1]
   if (src && !graph.adjacent.has(src))
     throw new Error('Start ' + src + ' is missing. Check the vertex names.')
   if (!src) notes.push('Start defaults to ' + graph.labels[0] + '.')
+  if (target && !graph.adjacent.has(target))
+    throw new Error('Target ' + target + ' is missing. Check the vertex names.')
+
+  return { src, target }
+}
+function questionType(s: string) {
   const atLevel = s.match(/\bLEVEL *(\d+)\b/)
   const atStep = s.match(/\b(?:STEP|AFTER) *(\d+)\b/)
   let task: Task = 'visit'
@@ -110,11 +127,14 @@ export function interpret(text: string): Draft {
   else if (atLevel) task = 'level'
   else if (/\b(POSTORDER|FINISH(?:ING)? ORDER)\b/.test(s)) task = 'finish'
   else if (atStep && /\b(QUEUE|STACK)\b/.test(s)) task = 'frontier'
-  if (task === 'finish' && !dfs) throw new Error('Finish order requires DFS.')
-  if (target && !graph.adjacent.has(target))
-    throw new Error('Target ' + target + ' is missing. Check the vertex names.')
-  if (!target && ['distance', 'parent', 'path'].includes(task))
-    throw new Error('Specify a target vertex.')
+
+  if (task === 'visit' && /\b(QUEUE|STACK)\b/.test(s) && !atStep)
+    throw new Error(
+      'Specify a step for a queue or stack, such as “queue after step 2”.',
+    )
+  return { task, step: Number(atLevel?.[1] ?? atStep?.[1] ?? 1) }
+}
+function neighbourOrder(s: string, task: Task, notes: string[]) {
   let order: Rules['order'] = 'asc'
   if (/\b(DESCENDING|REVERSE ALPHABETICAL)\b/.test(s)) order = 'desc'
   else if (/\b(LISTED|AS GIVEN|INPUT ORDER)\b/.test(s)) order = 'listed'
@@ -122,14 +142,37 @@ export function interpret(text: string): Draft {
     order = 'any'
   else if (!/\b(ASCENDING|ALPHABETICAL|ALPHABETICALLY)\b/.test(s))
     notes.push('Using ascending neighbour order.')
-  const scope =
-    task !== 'visit'
-      ? 'reachable'
-      : target
-        ? 'target'
-        : /\b(ALL COMPONENTS|EVERY COMPONENT|ENTIRE GRAPH)\b/.test(s)
-          ? 'all'
-          : 'reachable'
+
+  return order
+}
+function readScope(s: string, task: Task, target?: string): Rules['scope'] {
+  if (task !== 'visit') return 'reachable'
+  if (target) return 'target'
+  return /\b(ALL COMPONENTS|EVERY COMPONENT|ENTIRE GRAPH)\b/.test(s)
+    ? 'all'
+    : 'reachable'
+}
+// A constrained worksheet grammar. Always show its interpretation before use.
+export function interpret(text: string): Draft {
+  if (!text.trim() || text.length > 12000)
+    throw new Error('Enter a question up to 12,000 characters.')
+  const s = normalize(text)
+    .replaceAll('\r', '')
+    .replaceAll('\t', ' ')
+    .replaceAll(/ +/g, ' ')
+  const notes: string[] = []
+
+  const { algorithm, directed } = searchRules(s, notes)
+  const graph = readGraph(s, directed, notes)
+  const { src, target } = readEndpoints(s, graph, notes)
+  const { task, step } = questionType(s)
+  if (task === 'finish' && algorithm !== 'DFS')
+    throw new Error('Finish order requires DFS.')
+  if (!target && ['distance', 'parent', 'path'].includes(task))
+    throw new Error('Specify a target vertex.')
+
+  const order = neighbourOrder(s, task, notes)
+  const scope = readScope(s, task, target)
   const rules: Rules = {
     ...initialRules,
     algorithm,
@@ -138,8 +181,14 @@ export function interpret(text: string): Draft {
     start: src ?? graph.labels[0],
     target: target ?? graph.labels.at(-1)!,
   }
-  const step = Number(atLevel?.[1] ?? atStep?.[1] ?? 1)
   if (step > graph.labels.length)
     throw new Error('The requested step exceeds the graph size.')
+  if (
+    (task === 'frontier' || task === 'level') &&
+    step > traverse(graph, rules, [], true).visits.length
+  )
+    throw new Error(
+      'The requested step or level exceeds the number of reachable vertices.',
+    )
   return { graph, rules, task, step, notes }
 }

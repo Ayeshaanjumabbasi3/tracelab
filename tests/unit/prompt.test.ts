@@ -47,3 +47,18 @@ it('allows isolated roots and does not treat a label prefix as a target', () => 
   expect(q.rules.scope).toBe('reachable')
   expect(q.graph.edges).toEqual([])
 })
+
+it('asks for the missing snapshot step instead of grading a visit order', () => {
+  expect(() => interpret('BFS queue from A. Edges: A B')).toThrow(
+    'Specify a step',
+  )
+  expect(
+    interpret('BFS queue after step 0 starting with node A. Edges: A B').step,
+  ).toBe(0)
+})
+
+it('does not grade a snapshot beyond a disconnected traversal', () => {
+  expect(() =>
+    interpret('BFS queue after step 3 from A. Edges: A B, C D'),
+  ).toThrow('reachable')
+})
