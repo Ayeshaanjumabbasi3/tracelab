@@ -1,14 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useNotebook } from './useNotebook'
+import { Storage } from './Storage'
+import { Plan } from './Plan'
 import type { Graph } from '../engine/graph'
 import type { Rules } from '../engine/traverse'
-import {
-  type Attempt,
-  type Change,
-  startExam,
-  updateExam,
-  retryMissed,
-  report,
-} from '../engine/exam'
+import { type Attempt, startExam, retryMissed, report } from '../engine/exam'
 import { Setup } from './Setup'
 import { Sheet, Results } from './Sheet'
 import './exam.css'
@@ -18,6 +13,8 @@ type Props = {
   rules: Rules
   ur: boolean
   active: boolean
+  plan: boolean
+  navigate: (view: 'plan' | 'exam') => void
   onBegin: () => void
 }
 function Printable({ attempt: a }: { readonly attempt: Attempt }) {
@@ -71,27 +68,26 @@ function Printable({ attempt: a }: { readonly attempt: Attempt }) {
     </article>
   )
 }
-export function Studio({ graph, rules, ur, active, onBegin }: Readonly<Props>) {
-  const [attempt, setAttempt] = useState<Attempt>()
-  const running = attempt?.ended === null
-  function send(event: Change) {
-    const now = Date.now()
-    setAttempt((old) => old && updateExam(old, event, now))
-  }
-  useEffect(() => {
-    if (!running) return
-    const tick = () => send({ type: 'tick' })
-    const timer = globalThis.setInterval(tick, 1000)
-    document.addEventListener('visibilitychange', tick)
-    return () => {
-      globalThis.clearInterval(timer)
-      document.removeEventListener('visibilitychange', tick)
-    }
-  }, [running])
-  if (!active) return null
-  if (!attempt)
-    return (
-      <div className="studio">
+
+export function Studio({
+  graph,
+  rules,
+  ur,
+  active,
+  plan,
+  navigate,
+  onBegin,
+}: Readonly<Props>) {
+  const session = useNotebook()
+  const { attempt, running, send, setAttempt } = session
+  if (!active && !plan) return null
+  function content() {
+    if (plan)
+      return (
+        <Plan session={session} openExam={() => navigate('exam')} ur={ur} />
+      )
+    if (!attempt)
+      return (
         <Setup
           graph={graph}
           rules={rules}
@@ -101,23 +97,30 @@ export function Studio({ graph, rules, ur, active, onBegin }: Readonly<Props>) {
             setAttempt(startExam(paper, title, minutes, Date.now()))
           }}
         />
-      </div>
+      )
+    return (
+      <>
+        <div className="screen-copy">
+          {running ? (
+            <Sheet attempt={attempt} send={send} ur={ur} />
+          ) : (
+            <Results
+              attempt={attempt}
+              openPlan={() => navigate('plan')}
+              retry={() => setAttempt(retryMissed(attempt, Date.now()))}
+              reset={() => setAttempt(undefined)}
+              ur={ur}
+            />
+          )}
+        </div>
+        <Printable attempt={attempt} />
+      </>
     )
+  }
   return (
     <div className="studio">
-      <div className="screen-copy">
-        {running ? (
-          <Sheet attempt={attempt} send={send} ur={ur} />
-        ) : (
-          <Results
-            attempt={attempt}
-            retry={() => setAttempt(retryMissed(attempt, Date.now()))}
-            reset={() => setAttempt(undefined)}
-            ur={ur}
-          />
-        )}
-      </div>
-      <Printable attempt={attempt} />
+      {content()}
+      <Storage session={session} ur={ur} />
     </div>
   )
 }
