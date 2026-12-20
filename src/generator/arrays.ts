@@ -145,7 +145,7 @@ export function binary(r: Random, tier: number): Problem {
 export function probing(r: Random, tier: number, double: boolean): Problem {
   const m = [7, 11, 13][tier]
   const keys = r.numbers(5 + 2 * tier, 10, 79)
-  keys.splice(1, 0, keys[0] + 5 * m)
+  keys.splice(1, 0, keys[0] + 11 * m)
   const used = new Set<number>(),
     indices: number[] = [],
     steps: string[] = []

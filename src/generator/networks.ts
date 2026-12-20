@@ -9,7 +9,7 @@ import { parseGraph } from '../engine/graph'
 import { initialRules, traverse } from '../engine/traverse'
 
 export type Edge = { a: string; b: string; weight: number }
-type Weighted = Network & { edges: Edge[] }
+type Weighted = Omit<Network, 'edges'> & { edges: Edge[] }
 function network(r: Random, tier: number, negative: boolean): Weighted {
   const nodes = r
     .shuffle([...'ABCDEFGHJKLMNPQRSTUVWXYZ'])
