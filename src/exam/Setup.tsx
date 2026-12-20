@@ -1,3 +1,5 @@
+import { Download, OpenPaper } from './Exchange'
+import { timeOptions, type parseShared } from '../engine/exchange'
 import { useState } from 'react'
 import { Diagram } from '../Diagram'
 import type { Graph } from '../engine/graph'
@@ -56,6 +58,9 @@ export function Reference({
 }
 export function Setup({ graph, rules, begin, ur }: Readonly<SetupProps>) {
   const [source, setSource] = useState('current')
+  const [shared, setShared] = useState<ReturnType<typeof parseShared> | null>(
+    null,
+  )
   const [level, setLevel] = useState<Level>('Medium')
   const [code, setCode] = useState('')
   const [minutes, setMinutes] = useState(0)
@@ -66,6 +71,10 @@ export function Setup({ graph, rules, begin, ur }: Readonly<SetupProps>) {
   const [start, setStart] = useState(rules.start)
   const [target, setTarget] = useState(rules.target)
   function launch() {
+    if (source === 'shared') {
+      if (shared) begin(shared.paper, 'Shared paper', minutes)
+      return
+    }
     if (source === 'current') {
       begin(
         makePaper(graph, { ...rules, start, target, order }),
@@ -97,17 +106,18 @@ export function Setup({ graph, rules, begin, ur }: Readonly<SetupProps>) {
         <section className="exam-card setup">
           <h2>{ur ? 'Sawaal ka graph' : 'Choose a graph'}</h2>
           <div className="source">
-            {['current', 'generate', 'code'].map((v, i) => (
+            {['current', 'generate', 'code', 'shared'].map((v, i) => (
               <button
                 type="button"
                 key={v}
                 aria-pressed={source === v}
                 onClick={() => {
                   setSource(v)
+                  if (v !== 'shared') setShared(null)
                   setError('')
                 }}
               >
-                {['Current graph', 'Generate', 'Exam code'][i]}
+                {['Current graph', 'Generate', 'Exam code', 'Open paper'][i]}
               </button>
             ))}
           </div>
@@ -153,6 +163,27 @@ export function Setup({ graph, rules, begin, ur }: Readonly<SetupProps>) {
               </div>
             </>
           )}
+          {source === 'shared' && (
+            <>
+              <OpenPaper
+                open={(data) => {
+                  setShared(data)
+                  if (data) setMinutes(data.minutes)
+                }}
+              />
+              {shared && (
+                <div className="exam-note">
+                  <strong>
+                    {shared.paper.questions.length} sections · target{' '}
+                    {shared.paper.rules.target}
+                  </strong>
+                  <p>
+                    {shared.paper.questions.map((q) => q.title).join(' · ')}
+                  </p>
+                </div>
+              )}
+            </>
+          )}
           {source === 'generate' && (
             <label>
               <span>Difficulty</span>
@@ -186,7 +217,7 @@ export function Setup({ graph, rules, begin, ur }: Readonly<SetupProps>) {
               value={minutes}
               onChange={(e) => setMinutes(+e.target.value)}
             >
-              {[0, 5, 10, 20, 30, 45].map((n) => (
+              {timeOptions.map((n) => (
                 <option key={n} value={n}>
                   {n ? n + ' minutes' : 'Untimed'}
                 </option>
@@ -197,42 +228,59 @@ export function Setup({ graph, rules, begin, ur }: Readonly<SetupProps>) {
             {ur
               ? 'Har khanay ka aik number hai. Waqt khatam hotay hi test jama ho ga.'
               : 'One mark per field. You can flag questions and return before submission. Timed exams submit automatically.'}
-            <p>
-              Switching tabs keeps your attempt and timer running. Refreshing
-              clears it.
-            </p>
+            <p>Switching tabs keeps your attempt and timer running.</p>
           </div>
           {error && <p role="alert">{error}</p>}
-          <button type="button" className="primary" onClick={launch}>
+          <button
+            type="button"
+            className="primary"
+            onClick={launch}
+            disabled={source === 'shared' && !shared}
+          >
             {ur ? 'Test shuru karein' : 'Start exam'} →
           </button>
+          {source === 'current' && (
+            <div className="share-paper">
+              <Download
+                paper={makePaper(graph, { ...rules, start, target, order })}
+                minutes={minutes}
+              />
+              <small>
+                Share the graph, timing and questions only. Classmates can open
+                the file using Open paper.
+              </small>
+            </div>
+          )}
         </section>
-        {source === 'current' ? (
-          <Reference
-            paper={{ graph, rules: { ...rules, start, target, order } }}
-          />
-        ) : (
-          <aside className="exam-card syllabus">
-            <p className="eyebrow">On the paper</p>
-            <h2>One graph, six questions</h2>
-            <ol>
-              {[
-                'BFS and DFS visit orders',
-                'Queue and call stack snapshots',
-                'Shortest route and distance',
-                'DFS parents and timestamps',
-                'Edge classification',
-                'Cycle or topological order',
-              ].map((v) => (
-                <li key={v}>{v}</li>
-              ))}
-            </ol>
-            <small>
-              Easy uses an undirected graph. Medium and Hard use directed
-              graphs. Share a generated code to give a classmate the same paper.
-            </small>
-          </aside>
-        )}
+        {shared && <Reference paper={shared.paper} />}
+        {!shared &&
+          (source === 'current' ? (
+            <Reference
+              paper={{ graph, rules: { ...rules, start, target, order } }}
+            />
+          ) : (
+            <aside className="exam-card syllabus">
+              <p className="eyebrow">On the paper</p>
+              <h2>One graph, six questions</h2>
+              <ol>
+                {[
+                  'BFS and DFS visit orders',
+                  'Queue and call stack snapshots',
+                  'Shortest route and distance',
+                  'DFS parents and timestamps',
+                  'Edge classification',
+                  'Cycle or topological order',
+                ].map((v) => (
+                  <li key={v}>{v}</li>
+                ))}
+              </ol>
+              <small>
+                Easy uses an undirected graph. Medium and Hard use directed
+                graphs. Share a generated code to give a classmate the same
+                paper.
+              </small>
+            </aside>
+          ))}
       </div>
     </>
   )
