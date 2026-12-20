@@ -63,7 +63,7 @@ export function startExam(
     now,
   }
 }
-type Change =
+export type Change =
   | { type: 'tick' | 'submit' | 'flag' }
   | { type: 'answer'; column: number; value: string }
   | { type: 'go'; index: number }
