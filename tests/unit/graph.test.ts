@@ -90,3 +90,27 @@ it('respects an undirected shortcut even when the edge was entered backwards', (
       ?.reason,
   ).toBe('early')
 })
+
+it('honours each undirected adjacency row even if a reverse edge was seen earlier', () => {
+  const g = parseGraph('list', 'A: B; B: C A; C: B', '', false)
+  expect(
+    traverse(
+      g,
+      { ...initialRules, start: 'B', order: 'listed' },
+      [],
+      true,
+    ).visits.join(''),
+  ).toBe('BCA')
+})
+it('can restart in a different component with flexible ordering', () => {
+  const g = parseGraph('edges', 'A B, C D', 'X', false)
+  for (const algorithm of ['BFS', 'DFS'] as const) {
+    const r = traverse(
+      g,
+      { ...initialRules, algorithm, scope: 'all', order: 'any' },
+      [...'ABDCX'],
+    )
+    expect(r.failure).toBeUndefined()
+    expect(r.frames.at(-1)?.choices).toEqual([])
+  }
+})

@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { Graph } from './engine/graph'
 import type { Exercise } from './engine/exercises'
 
@@ -13,10 +13,20 @@ type Props = {
 // A scrollable drawing surface keeps the node buttons legible on phones.
 export function Diagram({ graph, positions, pick, state, disabled }: Props) {
   const marker = useId()
+  const surface = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(460)
+  useLayoutEffect(() => {
+    const box = surface.current!
+    const resize = () => setWidth(box.clientWidth)
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(box)
+    return () => observer.disconnect()
+  }, [])
   const count = graph.labels.length
   const size = Math.max(...graph.labels.map((v) => v.length)) > 4 ? 78 : 46
   const side = Math.max(300, Math.ceil((count * (size + 22)) / Math.PI) + 120)
-  const w = positions ? 460 : Math.max(390, side),
+  const w = positions ? Math.max(250, width) : Math.max(width, side),
     h = positions ? 290 : side
   const points = new Map(
     graph.labels.map((n, i) => {
@@ -37,7 +47,7 @@ export function Diagram({ graph, positions, pick, state, disabled }: Props) {
     }),
   )
   return (
-    <div className="canvas">
+    <div className="canvas" ref={surface}>
       <div
         className="graph"
         style={{ width: w, height: h, minHeight: h, margin: 'auto' }}

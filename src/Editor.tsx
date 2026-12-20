@@ -15,10 +15,12 @@ const examples = {
 }
 export default function Editor({ current, apply, cancel, ur }: Props) {
   const t = (a: string, b: string) => (ur ? b : a)
-  const [format, setFormat] = useState<Format>('edges')
+  const [format, setFormat] = useState<Format>(current ? 'list' : 'edges')
   const [labels, setLabels] = useState(current?.labels.join(' ') ?? '')
   const [data, setData] = useState(
-    current?.edges.map((e) => e.join(' ')).join(', ') ?? '',
+    current?.labels
+      .map((v) => v + ': ' + current.adjacent.get(v)!.join(' '))
+      .join('\n') ?? '',
   )
   const [directed, setDirected] = useState(current?.directed ?? false)
   const [source, setSource] = useState('')

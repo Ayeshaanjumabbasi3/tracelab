@@ -95,7 +95,12 @@ export function parseGraph(
       if (seen.has(source))
         throw Error('Combine both lists for ' + source + ' into one line.')
       seen.add(source)
-      for (const dest of tokens(parts[1])) edge(source, dest)
+      const explicit = tokens(parts[1])
+      for (const dest of explicit) edge(source, dest)
+      // An earlier row may already have inserted the reverse undirected edge.
+      adjacent.set(source, [
+        ...new Set([...explicit, ...adjacent.get(source)!]),
+      ])
     }
   } else {
     for (const row of rows) {
