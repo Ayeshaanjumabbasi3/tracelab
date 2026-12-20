@@ -1,0 +1,45 @@
+name: TraceLab CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, 'feature/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tracelab-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Test BFS rules and queue snapshots
+        run: npm test
+      - name: Typecheck and build the production app
+        run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Test production app with Playwright
+        run: npm run test:e2e
+      - name: Retain browser traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: browser-traces
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
