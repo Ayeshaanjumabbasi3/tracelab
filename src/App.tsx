@@ -195,6 +195,7 @@ export default function App() {
               <label>
                 {t('Start', 'Shuru')}{' '}
                 <select
+                  aria-label={t('Start', 'Shuru')}
                   value={start}
                   onChange={(e) => reset(index, e.target.value)}
                 >
