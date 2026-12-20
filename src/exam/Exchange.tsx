@@ -1,3 +1,4 @@
+import { PdfButton, examSheet } from '../generator/PdfButton'
 import { useState } from 'react'
 import { assignment, maxBytes, parseShared } from '../engine/exchange'
 import type { Paper } from '../engine/paper'
@@ -6,9 +7,11 @@ import type { Attempt } from '../engine/exam'
 export function Download({
   paper,
   minutes,
+  solutions = false,
 }: {
   readonly paper: Paper
   readonly minutes: number
+  readonly solutions?: boolean
 }) {
   function save() {
     const text = JSON.stringify(assignment(paper, minutes))
@@ -21,14 +24,20 @@ export function Download({
     globalThis.setTimeout(() => URL.revokeObjectURL(url), 10000)
   }
   return (
-    <button type="button" onClick={save}>
-      Download questions
-    </button>
+    <span className="toolbar download-options">
+      <PdfButton sheet={examSheet(paper, minutes)} />
+      <button type="button" onClick={save}>
+        Share editable paper (.json)
+      </button>
+      {solutions && <PdfButton sheet={examSheet(paper, minutes)} solutions />}
+    </span>
   )
 }
 export function ExportAttempt({ attempt: a }: { readonly attempt: Attempt }) {
   const minutes = a.deadline === null ? 0 : (a.deadline - a.started) / 60000
-  return <Download paper={a.paper} minutes={minutes} />
+  return (
+    <Download paper={a.paper} minutes={minutes} solutions={a.ended !== null} />
+  )
 }
 
 export function OpenPaper({
@@ -72,8 +81,8 @@ export function OpenPaper({
       </label>
       {warning && <p role="alert">{warning}</p>}
       <small>
-        Open a paper downloaded from TraceLab. Check the graph and time limit
-        before you begin.
+        Choose the editable JSON file. PDFs are for reading or printing. Check
+        the graph and time limit before you begin.
       </small>
     </>
   )
