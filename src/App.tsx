@@ -166,7 +166,7 @@ export default function App() {
             placeholder={t('Your visit order', 'Apna jawab')}
             autoComplete="off"
           />
-          <button className="primary">
+          <button type="submit" className="primary">
             {t('Check my trace', 'Check karein')}
           </button>
           {blank && (

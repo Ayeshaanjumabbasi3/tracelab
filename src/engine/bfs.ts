@@ -43,7 +43,7 @@ export function check(
     }
 
     visits.push(queue.shift()!)
-    for (const next of adjacent.get(node)!.sort()) {
+    for (const next of adjacent.get(node)!.sort((a, b) => a.localeCompare(b, 'en'))) {
       if (discovered.has(next)) continue
       discovered.add(next)
       queue.push(next)
