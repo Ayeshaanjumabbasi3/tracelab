@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import pdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
 import workerPath from 'tesseract.js/dist/worker.min.js?url'
 import corePath from 'tesseract.js-core/tesseract-core-lstm.wasm.js?url'
 import model from '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz?url'
@@ -17,7 +17,7 @@ export async function readPage(
     file.type === 'application/pdf' ||
     file.name.toLowerCase().endsWith('.pdf')
   ) {
-    const pdf = await import('pdfjs-dist')
+    const pdf = await import('pdfjs-dist/legacy/build/pdf.mjs')
     pdf.GlobalWorkerOptions.workerSrc = pdfWorker
     const task = pdf.getDocument({
       data: new Uint8Array(await file.arrayBuffer()),
@@ -58,8 +58,10 @@ export async function readPage(
 }
 export async function recognize(canvas: HTMLCanvasElement) {
   const { createWorker } = await import('tesseract.js')
-  const data = new Uint8Array(await (await fetch(model)).arrayBuffer())
-  const worker = await createWorker([{ code: 'eng', data }], 1, {
+  const worker = await createWorker('eng', 1, {
+    // Vite fingerprints the model file. Keep Tesseract's appended filename
+    // inside a URL fragment so the worker reads exactly this asset.
+    langPath: model + '#local',
     workerPath,
     corePath: corePath + '#core.js',
     workerBlobURL: false,
