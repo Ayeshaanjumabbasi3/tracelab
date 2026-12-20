@@ -14,7 +14,7 @@ TraceLab checks BFS and recursive DFS answers on graphs you draw or paste. Enter
 A B, A C, B D, C D, D E
 ```
 
-The six built-in graphs are starting points. The checker computes answers from the current graph and settings. The session stays in the browser and resets on refresh. No account or API key is required.
+The six built-in graphs are starting points. The checker computes answers from the current graph and settings. The active graph and answers reset on refresh. No account or API key is required.
 
 ## Supported questions
 
@@ -38,14 +38,32 @@ Choose ascending, descending, input order or **Any valid order** for visits. Wit
 
 Use up to 60 vertices. Labels use 1–8 ASCII letters, digits or underscores and are case-insensitive. Include isolated labels in **Vertices**. Separate multi-character labels in answers with spaces or commas. Graphs are unweighted. Repeated edges collapse. Loops do not trigger repeat visits.
 
-The editor takes structured graph input. A photograph or free-form exam paragraph must first be represented as vertices, edges and rules. English and Roman Urdu are available for instructions and feedback. Some editor validation messages and technical labels are in English.
+## Import a question
+
+Choose **Import question** and paste a question like this one, or load the sample.
+
+```text
+Run DFS from A in ascending order on this undirected graph.
+Edges: A-B, A-C, B-D, C-D, D-E
+```
+
+You can also import a PDF or a PNG, JPEG or WebP image up to 16 MB. Select a page, check the extracted text or choose **Read text** for a scan. **Find circles** looks for simple outlined nodes and straight connections. Check placeholder labels and arrow directions against the original. Mark missing circles and correct the graph before confirming.
+
+**Review question** shows how the parser interpreted the exercise. It understands common English instructions with structured pairs, adjacency rows or binary matrices. Unusual wording, handwriting, crossing lines and faint scans may need manual entry. Use the graph editor for questions outside this grammar. Instructions and feedback in the original practice view also support Roman Urdu.
+
+## Practise with feedback
+
+- Open **Compare BFS & DFS** to play both searches on the same graph, inspect their frontiers or jump to the first different visit. For the example above, step 3 is C in BFS and D in DFS.
+- In **Practice lab**, generate a question at one of three difficulty levels, take the daily exercise or open `DFS-Medium-Cycles-42`. A practice code reproduces the generated exercise without sharing your answers.
+- After a mistake, choose **Practise this mistake**. Topics include queue order, backtracking, cycles, stopping and neighbour order. The first mistake or completion counts once per round. Using help can mark a round as assisted.
+- Files and recognition stay in the browser. **Remember scores** keeps up to 50 recent results in local storage on this device. Use **Clear history** on a shared device.
 
 ## Run locally
 
 Use Node.js 24 and npm.
 
 ```sh
-npm ci
+npm ci --ignore-scripts
 npm run dev
 ```
 
@@ -54,11 +72,15 @@ npm run dev
 ```sh
 npm test
 npm run build
-npx playwright install chromium
+./node_modules/.bin/playwright install chromium
 npm run test:e2e
 ```
 
-The build includes TypeScript checks. Playwright serves the production build. On Linux, install browser dependencies using `npx playwright install --with-deps chromium` if needed.
+The build includes TypeScript checks. Playwright serves the production build. On Linux, install browser dependencies using `./node_modules/.bin/playwright install --with-deps chromium` if needed.
+
+## Offline edition
+
+Run `npm run portable` to build `portable/TraceLab-Day3.html`. Open it in a current desktop Chromium browser. The standalone page includes PDF rendering, the OCR worker and English model so it also works without a server. The regular web build loads the reader separately.
 
 ## Design
 
