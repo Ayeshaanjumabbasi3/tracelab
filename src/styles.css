@@ -546,7 +546,7 @@ details:has(+ .solution) {
   background: #173f39;
   color: white;
 }
-.tabs button[aria-pressed="false"]:hover {
+.tabs button[aria-pressed='false']:hover {
   color: #143636;
 }
 .importgrid,
@@ -699,5 +699,18 @@ details:has(+ .solution) {
   }
   .toolbar button {
     font-size: 13px;
+  }
+}
+.paper-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: #385d51;
+}
+@media print {
+  .paper-entry {
+    display: none;
   }
 }

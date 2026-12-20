@@ -1,3 +1,4 @@
+import { Generator } from './generator/Generator'
 import { Studio } from './exam/Studio'
 import { Practice, useProgress } from './Practice'
 import ImportQuestion from './ImportQuestion'
@@ -34,7 +35,7 @@ export default function App() {
   const [custom, setCustom] = useState<Graph>()
   const [index, setIndex] = useState(0)
   const [view, setView] = useState<
-    'solve' | 'import' | 'compare' | 'practice' | 'exam' | 'plan'
+    'solve' | 'import' | 'compare' | 'practice' | 'exam' | 'plan' | 'generator'
   >('solve')
   const [challenge, setChallenge] = useState<Challenge>()
   const [generated, setGenerated] = useState<Graph>()
@@ -331,7 +332,15 @@ export default function App() {
       <main className="wrap">
         <nav className="tabs" aria-label="Workspace">
           {(
-            ['solve', 'import', 'compare', 'practice', 'exam', 'plan'] as const
+            [
+              'solve',
+              'import',
+              'compare',
+              'practice',
+              'exam',
+              'plan',
+              'generator',
+            ] as const
           ).map((item, i) => (
             <button
               type="button"
@@ -352,6 +361,7 @@ export default function App() {
                       'Practice',
                       'Imtihaan',
                       'Study plan',
+                      'Question generator',
                     ]
                   : [
                       'Solve',
@@ -360,11 +370,21 @@ export default function App() {
                       'Practice lab',
                       'Exam studio',
                       'Study plan',
+                      'Question generator',
                     ])[i]
               }
             </button>
           ))}
         </nav>
+        <Generator visible={view === 'generator'} />
+        {view === 'exam' && (
+          <div className="paper-entry">
+            <span>Practise sorting, weighted graphs and more.</span>
+            <button type="button" onClick={() => setView('generator')}>
+              Build a mixed paper →
+            </button>
+          </div>
+        )}
         <Studio
           graph={g}
           rules={rules}
