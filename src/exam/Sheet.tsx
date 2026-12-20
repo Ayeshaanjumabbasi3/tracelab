@@ -120,6 +120,13 @@ export function Sheet({ attempt: a, send, ur }: Readonly<SheetProps>) {
           <strong role="timer">{clock(remaining ?? a.now - a.started)}</strong>
         </div>
       </div>
+      <button
+        className="print-worksheet"
+        type="button"
+        onClick={() => globalThis.print()}
+      >
+        Print blank worksheet
+      </button>
       <progress aria-label="Fields answered" value={count} max={flat.length} />
       <div className="exam-grid">
         <Reference paper={paper} />

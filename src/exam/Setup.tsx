@@ -13,7 +13,11 @@ type SetupProps = {
   ur: boolean
 }
 const names = { asc: 'Ascending', desc: 'Descending', listed: 'Input order' }
-export function Reference({ paper }: { readonly paper: Paper }) {
+export function Reference({
+  paper,
+}: {
+  readonly paper: Pick<Paper, 'graph' | 'rules'>
+}) {
   const { graph, rules } = paper
   return (
     <aside className="reference exam-card">
@@ -205,7 +209,7 @@ export function Setup({ graph, rules, begin, ur }: Readonly<SetupProps>) {
         </section>
         {source === 'current' ? (
           <Reference
-            paper={makePaper(graph, { ...rules, start, target, order })}
+            paper={{ graph, rules: { ...rules, start, target, order } }}
           />
         ) : (
           <aside className="exam-card syllabus">
