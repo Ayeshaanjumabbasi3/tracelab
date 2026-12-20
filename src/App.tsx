@@ -1,114 +1,260 @@
-import { useEffect, useState } from 'react'
-import { check, parseAttempt, type Reason } from './engine/bfs'
+import { useState, useEffect } from 'react'
 import { exercises } from './engine/exercises'
+import { fromExercise, readAnswer, type Graph } from './engine/graph'
+import { initialRules, traverse, type Rules } from './engine/traverse'
+import { evaluate, type Task } from './engine/questions'
+import { Diagram } from './Diagram'
+import Editor from './Editor'
 import './styles.css'
 
+const examples = exercises.map(fromExercise)
 const sample = 'A B D C E F'
+
 export default function App() {
-  const [index, setIndex] = useState(0)
-  const graph = exercises[index]
-  const [start, setStart] = useState(graph.start)
-  const [moves, setMoves] = useState<string[]>([])
-  const [input, setInput] = useState(sample)
   const [ur, setUr] = useState(false)
-  const [blind, setBlind] = useState(false)
-  const [hint, setHint] = useState(false)
-  const [blank, setBlank] = useState(false)
-  const t = (en: string, roman: string) => (ur ? roman : en)
+  const t = (a: string, b: string) => (ur ? b : a)
   useEffect(() => {
     document.documentElement.lang = ur ? 'ur-Latn' : 'en'
   }, [ur])
-  const { visits, queues, failure } = check(graph, start, moves)
-  const waiting = queues.at(-1)!
-  const front = waiting[0]
-  const complete = waiting.length === 0
+  const [editing, setEditing] = useState(false)
+  const [custom, setCustom] = useState<Graph>()
+  const [index, setIndex] = useState(0)
+  const g = index < 0 ? custom! : examples[index]
+  const [rules, setRules] = useState<Rules>({ ...initialRules, target: 'F' })
+  const [task, setTask] = useState<Task>('visit')
+  const [step, setStep] = useState(1)
+  const [moves, setMoves] = useState<string[]>([])
+  const [input, setInput] = useState(sample)
+  const [blank, setBlank] = useState(false)
+  const [graded, setGraded] = useState(false)
+  const [blind, setBlind] = useState(false)
+  const [hint, setHint] = useState(false)
+  const bfs = rules.algorithm === 'BFS'
+  const visit = task === 'visit'
+  const trace = traverse(g, rules, moves)
+  const { visits, frames, failure } = trace
+  const { choices, frontier } = frames.at(-1)!
+  const complete = !choices.length
   const hidden = blind && !hint && !complete
-  const labels = Object.keys(graph.positions)
+  const question = evaluate(
+    g,
+    rules,
+    { task, vertex: rules.target, step },
+    input,
+  )
+  const targetTask = ['distance', 'path', 'parent'].includes(task)
+  const options = g.labels.map((n) => <option key={n}>{n}</option>)
   function attempt(next: string[]) {
     setMoves(next)
     setHint(false)
     setBlank(false)
+    setGraded(false)
   }
-  function reset(i: number, first: string) {
-    setIndex(i)
-    setStart(first)
+  function clear() {
     attempt([])
-    setInput(i === 0 && first === 'A' ? sample : '')
+    setInput('')
   }
-  function pick(node: string) {
-    const next = [...visits, node]
+  function configure(change: Partial<Rules>, next: Task = task) {
+    const updated = { ...rules, ...change }
+    if (next !== 'visit') updated.scope = 'reachable'
+    if (
+      ['parent', 'frontier', 'finish'].includes(next) &&
+      updated.order === 'any'
+    )
+      updated.order = 'asc'
+    setRules(updated)
+    setTask(next)
+    setStep(1)
+    clear()
+  }
+  function load(i: number, graph: Graph) {
+    const start = i < 0 ? graph.labels[0] : exercises[i].start
+    setIndex(i)
+    configure({ start, target: graph.labels.at(-1)! })
+    if (
+      !i &&
+      bfs &&
+      visit &&
+      rules.scope === 'reachable' &&
+      rules.order === 'asc'
+    )
+      setInput(sample)
+  }
+  function pick(n: string) {
+    const next = visit ? [...visits, n] : [...readAnswer(input, g), n]
     setInput(next.join(' '))
-    attempt(next)
+    if (visit) attempt(next)
+    else {
+      setGraded(false)
+      setBlank(false)
+    }
   }
-  const wrong = failure?.node
-  const reasons: Record<Reason, string> = {
-    early: t(
-      `${wrong} joined the queue after ${front}. Visit ${front} first.`,
-      `${wrong} queue mein ${front} ke baad aayi thi. Pehle ${front} ko visit karein.`,
-    ),
-    unseen: t(
-      `${wrong} has not entered the queue yet.`,
-      `${wrong} abhi queue mein nahi aayi.`,
-    ),
-    extra: t(
-      `The queue was empty before ${wrong}. Stop at step ${visits.length}.`,
-      `${wrong} se pehle queue khaali thi. Step ${visits.length} par ruk jaayein.`,
-    ),
-    repeat: t(
-      `${wrong} has already been visited. Each node gets one turn.`,
-      `${wrong} ko pehle hi visit kar chukay hain. Har node ki aik baari hai.`,
-    ),
-    unknown: t(
-      `There is no node “${wrong}” on this graph.`,
-      `Is graph mein “${wrong}” naam ki node nahi hai.`,
-    ),
+  const n = failure?.node
+  const first = choices[0]
+  const variants = choices.join(', ')
+  const orderName = {
+    asc: t('Ascending', 'Chhoti se bari'),
+    desc: t('Descending', 'Bari se chhoti'),
+    listed: t('As entered', 'Di hui tarteeb'),
+    any: t('Any valid order', 'Koi bhi sahi tarteeb'),
   }
+  const taskNames: Record<Task, string> = {
+    visit: t('Visit order', 'Visit ki tarteeb'),
+    path: t('Shortest path', 'Sab se chhota raasta'),
+    distance: t('Distance', 'Faasla (edges)'),
+    level: t('Nodes at level', 'Level ki nodes'),
+    parent: t('Tree parent', 'Parent node'),
+    finish: t('Finish order', 'Mukammal honay ki tarteeb'),
+    frontier: bfs
+      ? t('Queue after step', 'Step ke baad queue')
+      : t('Stack after step', 'Step ke baad stack'),
+  }
+  const tasks: Task[] = bfs
+    ? ['visit', 'path', 'distance', 'level', 'frontier', 'parent']
+    : ['visit', 'finish', 'frontier', 'parent']
+  const container = bfs ? t('Queue', 'Queue') : t('Stack', 'Stack')
   let heading = t('Choose your first node', 'Pehli node chunein')
   let message = t(
-    `Start with ${start}, or check the answer above.`,
-    `${start} se shuru karein ya upar jawab check karein.`,
+    'Start at ' + rules.start + ' or submit the visit order.',
+    rules.start + ' se shuru karein ya poora jawab dein.',
   )
   if (visits.length) {
     heading = t('Correct so far', 'Ab tak sahi hai')
-    message = t(
-      'Continue with the oldest node waiting in the queue.',
-      'Ab queue mein sab se pehle aane wali node chunein.',
-    )
+    message = bfs
+      ? t(
+          'Take the oldest waiting node first.',
+          'Sab se pehle aane wali node chunein.',
+        )
+      : t(
+          'Explore the deepest active node with an unvisited neighbour.',
+          'Stack mein sab se upar wali node ka unvisited neighbour chunein.',
+        )
   }
   if (complete) {
     heading = t('Traversal complete', 'Traversal mukammal')
     message = t(
-      `You reached all ${visits.length} reachable nodes.`,
-      `Aap ne saari ${visits.length} reachable nodes visit kar li hain.`,
+      'You visited ' + visits.length + ' nodes.',
+      visits.length + ' nodes visit ho gayi hain.',
     )
-    if (visits.length < labels.length)
+    if (visits.length < g.labels.length)
       message = t(
-        'The remaining nodes have no path from your start. Stop here.',
-        'Baqi nodes tak koi raasta nahi. Yahin ruk jaayein.',
+        'The remaining nodes have no path from your start.',
+        'Baqi nodes tak koi raasta nahi.',
       )
+    if (rules.scope === 'target')
+      message = visits.includes(rules.target)
+        ? t('Target reached. Stop here.', 'Target mil gaya. Yahin ruk jaayein.')
+        : t(
+            'Target unreachable from this start.',
+            'Yahan se target tak raasta nahi.',
+          )
   }
   if (failure) {
     heading = t('Check step ', 'Step dobara dekhein · ') + (visits.length + 1)
-    message = reasons[failure.reason]
+    const why = {
+      unknown: t(
+        'No vertex named ' + n + '.',
+        'Is graph mein ' + n + ' nahi hai.',
+      ),
+      extra: t(
+        'Stop at step ' + visits.length + '. The traversal has ended.',
+        'Step ' + visits.length + ' par ruk jaayein.',
+      ),
+      repeat: t(n + ' was already visited.', n + ' pehle visit ho chuki hai.'),
+      early:
+        rules.order === 'any'
+          ? t(
+              'An earlier group is still waiting.',
+              'Pehle wali nodes abhi queue mein hain.',
+            )
+          : t(
+              n + ' joined the queue after ' + first + '.',
+              n + ' queue mein ' + first + ' ke baad aayi thi.',
+            ),
+      unseen: t(
+        n + ' has not entered the queue yet.',
+        n + ' abhi queue mein nahi aayi.',
+      ),
+      depth: frontier.length
+        ? t(
+            'Continue from ' + frontier.at(-1) + ' before backtracking.',
+            'Wapas jaane se pehle ' + frontier.at(-1) + ' se aage barhein.',
+          )
+        : t('Begin at the selected root.', 'Chuni hui root se shuru karein.'),
+      order: t(
+        'Use the selected neighbour order.',
+        'Chuni hui tarteeb istemal karein.',
+      ),
+    }
+    message = why[failure.reason]
+    if (!hidden && first)
+      message += t(' Next options — ', ' Agli nodes — ') + variants + '.'
   }
   if (hint && !complete) {
-    heading = t('Read from the front', 'Front se dekhein')
-    message = t(
-      `${front} has been waiting longest. Select ${front} next.`,
-      `Sab se pehle ${front} queue mein aayi thi. Ab ${front} chunein.`,
-    )
+    heading = t('Next valid moves', 'Agli sahi chaal')
+    message = t('Select ', 'Chunein ') + variants + '.'
   }
-  const states = ['visited', 'queued', 'unseen']
-  const names = [
-    t('Visited', 'Visit ho gayi'),
-    t('Queued', 'Queue mein'),
-    t('Unseen', 'Abhi baqi'),
-  ]
-  function chips(values: string[]) {
+  const prompts: Record<Task, string> = {
+    visit: bfs
+      ? t(
+          'Visit the front of the queue. Add each new neighbour once.',
+          'Queue ki pehli node chunein. Har naya neighbour sirf aik baar daalein.',
+        )
+      : t(
+          'Use recursive DFS preorder. Go deeper before backtracking.',
+          'Recursive DFS mein pehle gehra jaayein, phir wapas aayein.',
+        ),
+    path: t(
+      'Enter any shortest path, including the start and target.',
+      'Sab se chhota raasta start aur target ke saath likhein.',
+    ),
+    distance: t(
+      'Count edges on a shortest path from the start to the target.',
+      'Start se target tak chhotay tareen raastay ke edges ginein.',
+    ),
+    level: t(
+      'List every vertex at this distance, in any order. The start is level 0.',
+      'Is faaslay ki saari nodes likhein. Shuru ka level 0 hai.',
+    ),
+    parent: t(
+      'Which vertex first discovers the target in the traversal tree?',
+      'Target ko pehli baar kis node se discover kiya?',
+    ),
+    finish: t(
+      'List nodes in the order their recursive DFS calls return.',
+      'Nodes ki tarteeb likhein jab DFS calls wapas aati hain.',
+    ),
+    frontier: bfs
+      ? t(
+          'Write the queue from front to back after this many visits.',
+          'Itne visits ke baad queue aagay se peechay likhein.',
+        )
+      : t(
+          'Write the call stack from bottom to top after backtracking, just before the next visit.',
+          'Wapas aane ke baad agli visit se pehle stack neechay se upar likhein.',
+        ),
+  }
+  const state = (node: string): [string, string] => {
+    const chosen = visits.includes(node)
+    const marked = !hidden && frontier.includes(node)
+    const kind =
+      marked && (!bfs || !chosen) ? 'queued' : chosen ? 'visited' : 'unseen'
+    return [
+      kind + (n === node && !hint ? ' wrong' : ''),
+      kind === 'queued'
+        ? bfs
+          ? 'Queued'
+          : 'Active'
+        : chosen
+          ? 'Visited'
+          : 'Unseen',
+    ]
+  }
+  function chips(items: string[]) {
     return (
       <div className="chips">
-        {values.length ? (
-          values.map((n) => <span key={n}>{n}</span>)
+        {items.length ? (
+          items.map((v) => <span key={v}>{v}</span>)
         ) : (
           <small>{t('Empty', 'Khaali')}</small>
         )}
@@ -120,7 +266,8 @@ export default function App() {
       <header>
         <div className="wrap nav">
           <div className="brand">
-            <img width="36" height="36" src="/mark.svg" alt="" /> TraceLab
+            <img src="/mark.svg" width="36" height="36" alt="" />
+            TraceLab
           </div>
           <button onClick={() => setUr(!ur)}>
             {ur ? 'English' : 'Roman Urdu'}
@@ -128,227 +275,407 @@ export default function App() {
         </div>
       </header>
       <main className="wrap">
-        <p className="eyebrow">
-          {t('Graph practice', 'Graph ki practice')} &nbsp; / &nbsp; BFS
-        </p>
-        <h1>{t('Which node comes next?', 'Ab kaunsi node aayegi?')}</h1>
-        <p className="intro">
-          {t(
-            'Visit the front of the queue. Add unseen neighbours alphabetically. Stop when the queue is empty.',
-            'Queue ki pehli node visit karein. Naye neighbours A se Z tak daalein. Khaali queue par ruk jaayein.',
+        <div className="row hero">
+          <div>
+            <p className="eyebrow">
+              {t('Graph practice', 'Graph ki practice')} / {rules.algorithm}
+            </p>
+            <h1>
+              {visit
+                ? t('Which node comes next?', 'Ab kaunsi node aayegi?')
+                : taskNames[task]}
+            </h1>
+          </div>
+          {!editing && (
+            <button className="primary create" onClick={() => setEditing(true)}>
+              {custom
+                ? t('Edit my graph', 'Graph badlein')
+                : t('+ My own graph', '+ Apna graph')}
+            </button>
           )}
-        </p>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            const nodes = parseAttempt(input)
-            if (nodes.length) attempt(nodes)
-            else setBlank(true)
-          }}
-        >
-          <label htmlFor="answer">
-            {t('Check a full attempt', 'Poora jawab check karein')}
-            <small>
-              {t(
-                'Separate letters with spaces or commas.',
-                'Huroof ke darmiyan space ya comma lagayein.',
-              )}
-            </small>
-          </label>
-          <input
-            id="answer"
-            maxLength={80}
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value)
-              setBlank(false)
+        </div>
+        {editing ? (
+          <Editor
+            ur={ur}
+            current={custom}
+            cancel={() => setEditing(false)}
+            apply={(graph) => {
+              setCustom(graph)
+              load(-1, graph)
+              setEditing(false)
             }}
-            placeholder={t('Your visit order', 'Apna jawab')}
-            autoComplete="off"
           />
-          <button className="primary">
-            {t('Check my trace', 'Check karein')}
-          </button>
-          {blank && (
-            <span role="alert">
-              {t('Enter at least one node.', 'Kam az kam aik node likhein.')}
-            </span>
-          )}
-        </form>
-        <div className="panels">
-          <section aria-label={t('Graph', 'Graph')}>
-            <div className="row controls">
-              <select
-                aria-label={t('Exercise', 'Sawaal')}
-                value={index}
-                onChange={(e) => {
-                  const i = Number(e.target.value)
-                  reset(i, exercises[i].start)
-                }}
-              >
-                {exercises.map((g, i) => (
-                  <option key={i} value={i}>
-                    0{i + 1} · {t(g.name, g.ur)}
-                  </option>
-                ))}
-              </select>
+        ) : (
+          <>
+            <div className="settings">
               <label>
-                {t('Start', 'Shuru')}{' '}
+                {t('Algorithm', 'Algorithm')}
                 <select
-                  aria-label={t('Start', 'Shuru')}
-                  value={start}
-                  onChange={(e) => reset(index, e.target.value)}
+                  value={rules.algorithm}
+                  onChange={(e) =>
+                    configure(
+                      { algorithm: e.target.value as Rules['algorithm'] },
+                      'visit',
+                    )
+                  }
                 >
-                  {labels.map((n) => (
-                    <option key={n}>{n}</option>
+                  <option>BFS</option>
+                  <option>DFS</option>
+                </select>
+              </label>
+              <label>
+                {t('Question', 'Sawaal')}
+                <select
+                  value={task}
+                  onChange={(e) => configure({}, e.target.value as Task)}
+                >
+                  {tasks.map((k) => (
+                    <option key={k} value={k}>
+                      {taskNames[k]}
+                    </option>
                   ))}
                 </select>
               </label>
-            </div>
-            <div className="graph">
-              <svg aria-hidden="true" width="100%" height="100%">
-                {graph.edges.map((edge) => {
-                  const [a, b] = edge.split('').map((n) => graph.positions[n])
-                  return (
-                    <line
-                      key={edge}
-                      x1={a[0] + '%'}
-                      y1={a[1] + '%'}
-                      x2={b[0] + '%'}
-                      y2={b[1] + '%'}
-                      stroke="#88a5a0"
-                      strokeWidth="2.5"
-                    />
-                  )
-                })}
-              </svg>
-              {labels.map((n) => {
-                const [x, y] = graph.positions[n]
-                const k = visits.includes(n)
-                  ? 0
-                  : !hidden && waiting.includes(n)
-                    ? 1
-                    : 2
-                return (
-                  <button
-                    key={n}
-                    className={
-                      'node ' +
-                      states[k] +
-                      (wrong === n && !hint ? ' wrong' : '')
+              {!['distance', 'level', 'path'].includes(task) && (
+                <label>
+                  {t('Neighbour order', 'Neighbours ki tarteeb')}
+                  <select
+                    value={rules.order}
+                    onChange={(e) =>
+                      configure({ order: e.target.value as Rules['order'] })
                     }
-                    style={{ left: x + '%', top: y + '%' }}
-                    aria-label={n + ' · ' + names[k]}
-                    disabled={complete}
-                    onClick={() => pick(n)}
                   >
-                    {n}
-                  </button>
-                )
-              })}
-            </div>
-            <div className="legend">
-              {states.map(
-                (s, i) =>
-                  (i !== 1 || !hidden) && (
-                    <span key={s}>
-                      <i className={s} />
-                      {names[i]}
-                    </span>
-                  ),
+                    {Object.entries(orderName)
+                      .filter(([k]) => visit || k !== 'any')
+                      .map(([k, v]) => (
+                        <option key={k} value={k}>
+                          {v}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              )}
+              {visit && (
+                <label>
+                  {t('Stop rule', 'Kab rukna hai')}
+                  <select
+                    value={rules.scope}
+                    onChange={(e) =>
+                      configure({ scope: e.target.value as Rules['scope'] })
+                    }
+                  >
+                    <option value="reachable">
+                      {t('Reachable nodes', 'Sirf reachable nodes')}
+                    </option>
+                    <option value="all">
+                      {t('All components', 'Saare hissay')}
+                    </option>
+                    <option value="target">
+                      {t('At target', 'Target par')}
+                    </option>
+                  </select>
+                </label>
+              )}
+              {(rules.scope === 'target' || targetTask) && (
+                <label>
+                  {t('Target', 'Target')}
+                  <select
+                    value={rules.target}
+                    onChange={(e) => configure({ target: e.target.value })}
+                  >
+                    {options}
+                  </select>
+                </label>
+              )}
+              {['level', 'frontier'].includes(task) && (
+                <label>
+                  {task === 'level'
+                    ? t('Level', 'Level')
+                    : t('After step', 'Step ke baad')}
+                  <select
+                    value={step}
+                    onChange={(e) => {
+                      setStep(+e.target.value)
+                      clear()
+                    }}
+                  >
+                    {Array.from({ length: question.length + 1 }, (_, i) => (
+                      <option key={i}>{i}</option>
+                    ))}
+                  </select>
+                </label>
               )}
             </div>
-          </section>
-          <section className="trace">
-            <div className="row">
-              <h2>{t('Your trace', 'Aap ka jawab')}</h2>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={blind}
-                  onChange={() => {
-                    setBlind(!blind)
-                    setHint(false)
-                  }}
-                />
-                {t('Hide queue', 'Queue chupayein')}
-              </label>
-            </div>
-            <div className="queue">
-              <small>
-                {t('Queue   ·   front → back', 'Queue   ·   pehle → aakhir')}
-              </small>
-              {hidden ? (
-                <p>{t('Hidden during practice', 'Queue chhupi hui hai')}</p>
-              ) : (
-                chips(waiting)
-              )}
-            </div>
-            <div>
-              <small>{t('Visit order', 'Visit ki tarteeb')}</small>
-              {chips(visits)}
-            </div>
-            <div
-              role="status"
-              aria-live="polite"
-              className={'notice ' + (failure && !hint ? 'error' : '')}
+            <p className="intro">
+              {prompts[task]}{' '}
+              {visit &&
+                rules.order === 'any' &&
+                t(
+                  'Ties are flexible. The display shows one possible ordering.',
+                  'Barabar choices mein koi bhi sahi hai. Aik mumkin tarteeb dikhayi hai.',
+                )}
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                const nodes = readAnswer(input, g)
+                if (!nodes.length) {
+                  setBlank(true)
+                  setGraded(false)
+                } else if (visit) attempt(nodes)
+                else setGraded(true)
+              }}
             >
-              <strong>{heading}</strong>
-              <p>{message}</p>
-            </div>
-            <div className="actions">
-              {!complete ? (
-                <button className="primary" onClick={() => setHint(true)}>
-                  {t('Hint', 'Ishara')}
-                </button>
-              ) : (
-                <button
-                  className="primary"
-                  onClick={() => {
-                    const i = (index + 1) % exercises.length
-                    reset(i, exercises[i].start)
-                  }}
-                >
-                  {t('Next graph', 'Agla graph')}
-                </button>
+              <label htmlFor="answer">
+                {visit
+                  ? t('Check a full attempt', 'Poora jawab check karein')
+                  : t('Your answer', 'Aap ka jawab')}
+                <small>
+                  {visit
+                    ? t(
+                        'Separate nodes with spaces or commas.',
+                        'Nodes ke darmiyan space ya comma lagayein.',
+                      )
+                    : t(
+                        'Use a dash (-) for empty, none or unreachable.',
+                        'Khaali ya na-mumkin ho to dash (-) likhein.',
+                      )}
+                </small>
+              </label>
+              <input
+                id="answer"
+                value={input}
+                onChange={(e) => {
+                  setInput(e.target.value)
+                  setBlank(false)
+                  setGraded(false)
+                }}
+                autoComplete="off"
+                placeholder={
+                  visit ? t('Your visit order', 'Apna jawab') : taskNames[task]
+                }
+              />
+              <button className="primary">
+                {visit
+                  ? t('Check my trace', 'Check karein')
+                  : t('Check answer', 'Jawab check karein')}
+              </button>
+              {blank && (
+                <span role="alert">
+                  {t(
+                    'Enter at least one node.',
+                    'Kam az kam aik node likhein.',
+                  )}
+                </span>
               )}
-              <button
-                disabled={!moves.length}
-                onClick={() => {
-                  const next = failure ? visits : visits.slice(0, -1)
-                  attempt(next)
-                  setInput(next.join(' '))
-                }}
-              >
-                {t('Undo', 'Wapas')}
-              </button>
-              <button
-                onClick={() => {
-                  attempt([])
-                  setInput('')
-                }}
-              >
-                {t('Restart', 'Dobara')}
-              </button>
+            </form>
+            <div className="panels">
+              <section aria-label="Graph">
+                <div className="row controls">
+                  <select
+                    aria-label={t('Exercise', 'Misaal')}
+                    value={index}
+                    onChange={(e) => {
+                      const i = +e.target.value
+                      load(i, i < 0 ? custom! : examples[i])
+                    }}
+                  >
+                    {custom && (
+                      <option value="-1">
+                        {t('My own graph', 'Mera graph')}
+                      </option>
+                    )}
+                    {exercises.map((g, i) => (
+                      <option key={i} value={i}>
+                        0{i + 1} · {t(g.name, g.ur)}
+                      </option>
+                    ))}
+                  </select>
+                  <label>
+                    {t('Start', 'Shuru')}
+                    <select
+                      aria-label={t('Start', 'Shuru')}
+                      value={rules.start}
+                      onChange={(e) => configure({ start: e.target.value })}
+                    >
+                      {options}
+                    </select>
+                  </label>
+                </div>
+                <Diagram
+                  graph={g}
+                  positions={exercises[index]?.positions}
+                  pick={pick}
+                  state={state}
+                  disabled={visit ? complete : task === 'distance'}
+                />
+                <div className="legend">
+                  <span>
+                    {g.directed
+                      ? t('Directed', 'Aik taraf')
+                      : t('Undirected', 'Dono taraf')}
+                  </span>
+                  {visit && (
+                    <>
+                      <span>
+                        <i className="visited" />
+                        {t('Visited', 'Visit ho gayi')}
+                      </span>
+                      {!hidden && (
+                        <span>
+                          <i className="queued" />
+                          {bfs
+                            ? t('Queued', 'Queue mein')
+                            : t('Active', 'Stack mein')}
+                        </span>
+                      )}
+                    </>
+                  )}
+                </div>
+              </section>
+              <section className="trace">
+                {visit ? (
+                  <>
+                    <div className="row">
+                      <h2>{t('Your trace', 'Aap ka jawab')}</h2>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={blind}
+                          onChange={() => {
+                            setBlind(!blind)
+                            setHint(false)
+                          }}
+                        />
+                        {t('Hide ', 'Chupayein ') + container.toLowerCase()}
+                      </label>
+                    </div>
+                    <div className="queue">
+                      <small>
+                        {container} · {bfs ? 'front → back' : 'bottom → top'}
+                      </small>
+                      {hidden ? (
+                        <p>{t('Hidden during practice', 'Chhupi hui hai')}</p>
+                      ) : (
+                        chips(frontier)
+                      )}
+                    </div>
+                    <div>
+                      <small>{taskNames.visit}</small>
+                      {chips(visits)}
+                    </div>
+                    <div
+                      role="status"
+                      className={'notice ' + (failure && !hint ? 'error' : '')}
+                    >
+                      <strong>{heading}</strong>
+                      <p>{message}</p>
+                    </div>
+                    <div className="actions">
+                      {!complete ? (
+                        <button
+                          className="primary"
+                          onClick={() => setHint(true)}
+                        >
+                          {t('Hint', 'Ishara')}
+                        </button>
+                      ) : (
+                        <button
+                          className="primary"
+                          onClick={() => {
+                            const i = (index + 1) % examples.length
+                            load(i, examples[i])
+                          }}
+                        >
+                          {t('Next graph', 'Agla graph')}
+                        </button>
+                      )}
+                      <button
+                        disabled={!moves.length}
+                        onClick={() => {
+                          const next = failure ? visits : visits.slice(0, -1)
+                          attempt(next)
+                          setInput(next.join(' '))
+                        }}
+                      >
+                        {t('Undo', 'Wapas')}
+                      </button>
+                      <button onClick={clear}>{t('Restart', 'Dobara')}</button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <h2>
+                      {rules.algorithm} · {taskNames[task]}
+                    </h2>
+                    <p>
+                      {t('Start', 'Shuru')} <strong>{rules.start}</strong>{' '}
+                      {targetTask && ' → ' + rules.target}
+                    </p>
+                    <div
+                      role="status"
+                      className={
+                        'notice ' + (graded && !question.correct ? 'error' : '')
+                      }
+                    >
+                      <strong>
+                        {graded
+                          ? question.correct
+                            ? t('Correct answer', 'Sahi jawab')
+                            : t('Try again', 'Dobara koshish karein')
+                          : t('Ready to check', 'Jawab dein')}
+                      </strong>
+                      <p>
+                        {graded && question.correct
+                          ? t(
+                              'Your answer fits this graph.',
+                              'Aap ka jawab sahi hai.',
+                            )
+                          : prompts[task]}
+                      </p>
+                      {hint && (
+                        <p>
+                          {t('One solution', 'Aik hal')} ·{' '}
+                          <strong>{question.expected}</strong>
+                        </p>
+                      )}
+                    </div>
+                    <div className="actions">
+                      <button onClick={() => setHint(!hint)}>
+                        {hint
+                          ? t('Hide answer', 'Chupayein')
+                          : t('Show answer', 'Jawab dikhayein')}
+                      </button>
+                      <button onClick={clear}>{t('Restart', 'Dobara')}</button>
+                    </div>
+                  </>
+                )}
+              </section>
             </div>
-          </section>
-        </div>
-        <details>
-          <summary>
-            {t(
-              'Step history and graph edges',
-              'Pichlay steps aur graph ke edges',
-            )}
-          </summary>
-          <p>{graph.edges.map(([a, b]) => a + '–' + b).join('  ·  ')}</p>
-          <ol>
-            {visits.map((n, i) => (
-              <li key={n}>
-                {n} {!hidden && ' → [' + queues[i + 1].join(', ') + ']'}
-              </li>
-            ))}
-          </ol>
-        </details>
+            <details>
+              <summary>
+                {t(
+                  'Step history and graph edges',
+                  'Pichlay steps aur graph ke edges',
+                )}
+              </summary>
+              <p>
+                {g.edges
+                  .map(([a, b]) => a + (g.directed ? ' → ' : '–') + b)
+                  .join('  ·  ')}
+              </p>
+              <ol>
+                {visits.map((n, i) => (
+                  <li key={n}>
+                    {n}{' '}
+                    {!hidden &&
+                      ' → [' + frames[i + 1].frontier.join(', ') + ']'}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          </>
+        )}
       </main>
     </>
   )

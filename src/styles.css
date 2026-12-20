@@ -340,3 +340,158 @@ details p {
     font-size: 12px;
   }
 }
+.hero {
+  margin: 24px 0;
+  flex-wrap: wrap;
+}
+.hero .eyebrow {
+  margin: 0 0 8px;
+}
+.hero h1 {
+  font-size: clamp(32px, 4vw, 48px);
+}
+.create {
+  padding: 0 22px;
+}
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.settings label,
+.fields label:not(:has([type='checkbox'])) {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 120px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: #42625b;
+}
+.settings label:nth-child(2),
+.settings label:nth-child(3),
+.settings label:nth-child(4) {
+  flex-basis: 172px;
+}
+.settings select,
+.fields select,
+.fields input:not([type='checkbox']),
+textarea {
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  border: 1px solid #b6ccc3;
+  background: white;
+  border-radius: 9px;
+  min-height: 42px;
+  padding: 8px 10px;
+  font:
+    550 14px system-ui,
+    sans-serif;
+}
+select,
+button {
+  font-family: system-ui, sans-serif;
+}
+textarea {
+  font: 15px/1.5 monospace;
+  resize: vertical;
+  min-height: 126px;
+}
+textarea:focus-visible {
+  outline: 3px solid #1377df;
+}
+.canvas,
+.preview {
+  max-width: 100%;
+  min-width: 0;
+  overflow: auto;
+}
+.canvas {
+  max-height: 465px;
+  position: relative;
+}
+.preview {
+  align-self: center;
+  background: #f6faf6;
+  padding: 16px;
+  border-radius: 14px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.preview p {
+  font-size: 14px;
+  margin: 10px auto;
+}
+.editgrid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 24px;
+}
+.fields {
+  display: grid;
+  gap: 12px;
+}
+.editor {
+  margin-bottom: 26px;
+}
+.editor button.primary {
+  align-self: flex-start;
+}
+.chips {
+  flex-wrap: wrap;
+}
+.chips span {
+  width: auto;
+  min-width: 32px;
+  padding: 0 7px;
+}
+.notice,
+details {
+  overflow-wrap: anywhere;
+}
+.controls {
+  flex-wrap: wrap;
+}
+.trace .notice {
+  flex: 1 1 auto;
+}
+.trace {
+  align-self: stretch;
+}
+@media (max-width: 760px) {
+  .settings label,
+  .settings label:nth-child(n) {
+    flex: 1 1 42%;
+    font-size: 12px;
+  }
+  .settings select {
+    font-size: 13px;
+    padding: 5px;
+  }
+  .hero {
+    margin: 15px 0;
+  }
+  .editgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero h1 {
+    font-size: 32px;
+  }
+  .preview {
+    padding: 8px;
+    width: 100%;
+  }
+  .editor {
+    gap: 12px;
+  }
+  .editor .row {
+    flex-wrap: wrap;
+  }
+  .fields .actions {
+    flex-wrap: wrap;
+  }
+  .intro {
+    margin-top: 14px;
+  }
+}
