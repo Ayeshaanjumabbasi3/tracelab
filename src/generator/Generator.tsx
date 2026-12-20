@@ -380,6 +380,7 @@ export function Generator({ visible }: { readonly visible: boolean }) {
       setError((e as Error).message)
     }
   }
+  if (!visible && !quiz) return null
   return (
     <div className="generator" hidden={!visible}>
       <p className="eyebrow">

@@ -45,7 +45,13 @@ class Layout {
       color: line,
     })
   }
+  workingSpace() {
+    if (this.key || this.y > 680) return
+    this.text('Working', left, this.y + 6, 10, muted, this.bold)
+    for (let lineY = this.y + 32; lineY < 780; lineY += 24) this.rule(lineY)
+  }
   next() {
+    if (this.page) this.workingSpace()
     this.page = this.doc.addPage([width, height])
     this.text('TraceLab', left, 39, 16, green, this.bold)
     this.text(
@@ -101,6 +107,63 @@ class Layout {
       this.y += size + 5
     }
   }
+  weights(g: Network, points: Map<string, { x: number; y: number }>) {
+    const reserved = [...points.values()]
+    const lines = g.edges.map((e) => ({
+      a: points.get(e.a)!,
+      b: points.get(e.b)!,
+      weight: e.weight,
+    }))
+    for (const edge of lines) {
+      if (edge.weight === undefined) continue
+      const { a, b } = edge
+      const candidates = [0.5, 0.38, 0.62, 0.25, 0.75, 0.15, 0.85].map((t) => {
+        const x = a.x + t * (b.x - a.x),
+          y = a.y + t * (b.y - a.y)
+        let clearance = Math.min(
+          ...reserved.map((p) => Math.hypot(p.x - x, p.y - y) - 21),
+        )
+        for (const line of lines) {
+          if (line === edge) continue
+          const dx = line.b.x - line.a.x,
+            dy = line.b.y - line.a.y
+          const u = Math.max(
+            0,
+            Math.min(
+              1,
+              ((x - line.a.x) * dx + (y - line.a.y) * dy) /
+                (dx * dx + dy * dy || 1),
+            ),
+          )
+          clearance = Math.min(
+            clearance,
+            Math.hypot(x - line.a.x - dx * u, y - line.a.y - dy * u),
+          )
+        }
+        return { x, y, clearance }
+      })
+      const best = candidates.sort((x, y) => y.clearance - x.clearance)[0]
+      if (best.clearance < 0) continue
+      reserved.push(best)
+      const text = String(edge.weight),
+        size = this.bold.widthOfTextAtSize(text, 9)
+      this.page.drawRectangle({
+        x: best.x - size / 2 - 1,
+        y: best.y - 5,
+        width: size + 2,
+        height: 10,
+        color: rgb(1, 1, 1),
+      })
+      this.text(
+        text,
+        best.x - size / 2,
+        height - best.y + 3,
+        9,
+        green,
+        this.bold,
+      )
+    }
+  }
   graph(g: Network) {
     if (
       g.nodes.length > 12 ||
@@ -148,6 +211,7 @@ class Layout {
             color: green,
           })
     }
+    this.weights(g, points)
     for (const [v, p] of points) {
       this.page.drawCircle({
         ...p,
@@ -175,7 +239,18 @@ class Layout {
       this.lines(q.prompt, 11, this.regular).length * 16 +
       q.data.reduce((n, s) => n + this.lines(s, 10, this.bold).length * 15, 0) +
       diagram
-    this.space(needed + Math.min(230, q.fields.length * (this.key ? 46 : 34)))
+    const traceHeight = this.key
+      ? q.steps.reduce(
+          (sum, s) => sum + 15 * this.lines(s, 10, this.regular).length,
+          0,
+        )
+      : 0
+    this.space(
+      Math.min(
+        700,
+        needed + q.fields.length * (this.key ? 44 : 34) + traceHeight,
+      ),
+    )
     this.page.drawRectangle({
       x: left,
       y: height - this.y - 9,
@@ -253,6 +328,7 @@ export async function pdfBytes(sheet: Worksheet, key = false) {
   for (const row of sheet.reference ?? []) layout.paragraph(row, ink, 10)
   layout.y += 14
   sheet.questions.forEach((q, i) => layout.question(q, i))
+  layout.workingSpace()
   for (const [i, page] of doc.getPages().entries()) {
     page.drawText(i + 1 + ' / ' + doc.getPageCount(), {
       x: 510,
