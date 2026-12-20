@@ -124,7 +124,7 @@ function Builder({ start }: { readonly start: (s: Spec) => void }) {
             />
           </label>
           <button type="button" onClick={replay} disabled={!saved.trim()}>
-            Open code
+            Load paper
           </button>
           {error && <p role="alert">{error}</p>}
           <small>
