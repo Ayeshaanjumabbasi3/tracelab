@@ -495,3 +495,31 @@ details {
     margin-top: 14px;
   }
 }
+details:has(+ .solution) {
+  margin-bottom: 10px;
+}
+.walk p {
+  font-weight: 600;
+  color: var(--green);
+}
+.walk table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 12px;
+  text-align: left;
+  font-size: 14px;
+}
+.walk th,
+.walk td {
+  padding: 9px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.walk th {
+  color: #406b5d;
+  background: #f5f9f5;
+}
+.walk tr.focus {
+  background: #fff0df;
+  font-weight: 700;
+}

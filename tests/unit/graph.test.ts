@@ -114,3 +114,41 @@ it('can restart in a different component with flexible ordering', () => {
     expect(r.frames.at(-1)?.choices).toEqual([])
   }
 })
+
+it('matches independent BFS and recursive DFS on all 64 simple four-vertex graphs', () => {
+  const edges = ['A B', 'A C', 'A D', 'B C', 'B D', 'C D']
+  for (let mask = 0; mask < 64; mask++) {
+    const g = parseGraph(
+      'edges',
+      edges.filter((_, i) => mask & (1 << i)).join(','),
+      'A B C D',
+      false,
+    )
+    for (const start of g.labels) {
+      const bfs = [start],
+        dfs: string[] = [],
+        post: string[] = []
+      const walk = (n: string) => {
+        dfs.push(n)
+        for (const child of g.adjacent.get(n)!)
+          if (!dfs.includes(child)) walk(child)
+        post.push(n)
+      }
+      walk(start)
+      for (let i = 0; i < bfs.length; i++)
+        for (const child of g.adjacent.get(bfs[i])!)
+          if (!bfs.includes(child)) bfs.push(child)
+      expect(traverse(g, { ...initialRules, start }, [], true).visits).toEqual(
+        bfs,
+      )
+      const r = traverse(
+        g,
+        { ...initialRules, start, algorithm: 'DFS' },
+        [],
+        true,
+      )
+      expect(r.visits).toEqual(dfs)
+      expect(r.frames.at(-1)?.finished).toEqual(post)
+    }
+  }
+})

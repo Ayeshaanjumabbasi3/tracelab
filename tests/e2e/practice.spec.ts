@@ -104,3 +104,17 @@ test('draw two edges from scratch and accept an alternative BFS traversal', asyn
   await page.getByText('Check my trace').click()
   await expect(page.getByRole('status')).toContainText('Traversal complete')
 })
+
+test('check the queue after a step and reveal the matching worked row', async ({
+  page,
+}) => {
+  await page.getByLabel('Question').selectOption('frontier')
+  await page
+    .getByRole('combobox', { name: 'After step', exact: true })
+    .selectOption('2')
+  await page.getByRole('textbox').fill('C D E')
+  await page.getByText('Check answer').click()
+  await expect(page.getByRole('status')).toContainText('Correct answer')
+  await page.getByText('Reveal a worked solution').click()
+  await expect(page.locator('tr.focus')).toContainText('C D E')
+})

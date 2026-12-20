@@ -1,3 +1,4 @@
+import Walkthrough from './Walkthrough'
 import { useState, useEffect } from 'react'
 import { exercises } from './engine/exercises'
 import { fromExercise, readAnswer, type Graph } from './engine/graph'
@@ -447,6 +448,7 @@ export default function App() {
                 value={input}
                 onChange={(e) => {
                   setInput(e.target.value)
+                  setHint(false)
                   setBlank(false)
                   setGraded(false)
                 }}
@@ -673,6 +675,27 @@ export default function App() {
                   </li>
                 ))}
               </ol>
+            </details>
+            <details
+              className="solution"
+              key={JSON.stringify([
+                rules,
+                index,
+                task,
+                step,
+                g.edges,
+                g.labels,
+              ])}
+            >
+              <summary>
+                {t('Reveal a worked solution', 'Hal ke saare steps dekhein')}
+              </summary>
+              <Walkthrough
+                graph={g}
+                rules={rules}
+                ur={ur}
+                highlight={task === 'frontier' ? step : undefined}
+              />
             </details>
           </>
         )}
