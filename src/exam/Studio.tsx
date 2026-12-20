@@ -7,6 +7,7 @@ import {
   startExam,
   updateExam,
   retryMissed,
+  report,
 } from '../engine/exam'
 import { Setup } from './Setup'
 import { Sheet, Results } from './Sheet'
@@ -23,6 +24,7 @@ function Printable({ attempt: a }: { readonly attempt: Attempt }) {
   const { paper } = a
   const { graph, rules } = paper
   const marked = a.ended !== null
+  const result = marked ? report(a) : null
   return (
     <article className="paper-copy">
       <h2>
@@ -30,8 +32,16 @@ function Printable({ attempt: a }: { readonly attempt: Attempt }) {
       </h2>
       <p>
         Start {rules.start} · {rules.order} order ·{' '}
-        {graph.directed ? 'Directed' : 'Undirected'} · One mark per field.
+        {graph.directed ? 'Directed' : 'Undirected'} · One mark per field. Write
+        - for empty.
       </p>
+      {result && (
+        <p>
+          <strong>
+            Score · {result.score} / {result.total}
+          </strong>
+        </p>
+      )}
       <p>Vertex order · {graph.labels.join(' ')}</p>
       {graph.labels.map((v) => (
         <div key={v}>

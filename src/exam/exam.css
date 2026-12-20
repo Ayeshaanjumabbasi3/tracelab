@@ -185,6 +185,9 @@
 .exam-scroll th {
   padding: 5px;
 }
+.exam-scroll th {
+  white-space: nowrap;
+}
 .exam-scroll thead {
   color: #35665c;
   background: #eaf4ec;

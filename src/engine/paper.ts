@@ -112,7 +112,7 @@ function orders(graph: Graph, rules: Rules): Question[] {
     {
       title: 'Queue & stack',
       prompt:
-        'After each indicated number of visits, give the BFS queue front to back and the DFS call stack bottom to top after all forced returns. Use - for empty.',
+        'After each indicated number of visits, give the BFS queue front to back and the DFS call stack bottom to top after all forced returns.',
       columns: ['BFS queue', 'DFS stack'],
       fields: snapshot,
     },
