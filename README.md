@@ -19,7 +19,22 @@ The first three sections use the reachable component. The last three use the ent
 
 **Try the first graph.** With A as the start and ascending order, the first BFS queue is B C. The recursive DFS stack is A. Each field earns one mark. Flag a section to review later. Submit to see the score, explanations and examples, then retry just the missed sections without a timer.
 
-Print a blank worksheet during a round or print the marked review after submission. An exam stays in this tab while you use the other views. A timed round continues in the background and locks at its deadline. Refreshing, closing the tab or starting a retry discards the active attempt. This is a self-study tool. There is no proctoring, account or server-side grade storage.
+Print a blank worksheet during a round or print the marked review after submission. An exam stays in this tab while you use the other views. A timed round continues in the background and locks at its deadline. By default, refreshing or closing the tab discards the active attempt. To resume later, enable **Remember exam and scores on this device** before leaving. This is a self-study tool. There is no proctoring, account or server-side grade storage.
+
+## Build a study plan
+
+1. Submit an exam, then choose **View study plan**. Every submission adds a result, including retries and single-section drills. The plan keeps the latest 20 results.
+2. Each topic shows marks across its latest three submissions. A blank earns no marks, but the recommendation compares only attempted fields. It starts with the lowest accuracy, breaking ties by the number of errors. If there are no mistakes, it prioritises untried topics and unfinished work.
+3. Choose any topic and a difficulty, then **Start focused drill**. The drill uses a fresh graph and only that section. Finish your current exam first. Print any review you need before starting another attempt.
+4. With saving enabled, reopen **Exam studio** in the same browser to restore your latest exam, answers, flags and current section. The original time limit still applies. If time ran out, you will see the marked review. Your results are local to this browser and site. Private browsing or moving the offline file may prevent recovery.
+
+Saving is optional and intended for a personal device. It stores the current exam and up to 20 score summaries. Switching it off removes the saved copy while keeping the current session. **Clear study data** deletes the current exam and study history after confirmation. The separate Practice lab history is unchanged.
+
+## Share a paper
+
+Choose **Download questions** from Exam studio. You can use your own graph, a generated exam or a drill. The JSON contains vertices, edges, neighbour order, start and target, section names and a suggested time limit. It omits answers, marks, flags, answer keys and uploaded documents. Check vertex names before sharing.
+
+The recipient chooses **Exam studio → Open paper**, selects the JSON file and checks the graph and time limit. Files are limited to 128 KB. TraceLab validates them and calculates answers again in the browser. The short EX code recreates the full generated paper. Use the file to preserve a specific subset of sections.
 
 ## Bring a question from your worksheet
 
@@ -33,7 +48,7 @@ Print a blank worksheet during a round or print the marked review after submissi
 A B, A C, B D, C D, D E
 ```
 
-The six built-in graphs are starting points. The checker computes answers from the current graph and settings. The active graph and answers reset on refresh. No account or API key is required.
+The six built-in graphs are starting points. The checker computes answers from the current graph and settings. The Solve view resets on refresh. Exam saving is separate. No account or API key is required.
 
 ## Supported questions
 
@@ -99,7 +114,7 @@ The build includes TypeScript checks. Playwright serves the production build. On
 
 ## Offline edition
 
-Run `npm run portable` to build `portable/TraceLab-Day4.html`. Open it in a current desktop Chromium browser. The standalone page includes PDF rendering, the OCR worker and English model so it also works without a server. The regular web build loads the reader separately.
+Run `npm run portable` to build `portable/TraceLab-Day5.html`. Open it in a current desktop Chromium browser. The standalone page includes PDF rendering, the OCR worker and English model so it also works without a server. The regular web build loads the reader separately.
 
 ## Design
 
