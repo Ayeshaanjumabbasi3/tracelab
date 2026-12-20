@@ -1,7 +1,7 @@
 name: TraceLab CI
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'feature/**']
   push:
     branches: [main, 'feature/**']
   workflow_dispatch:
@@ -27,7 +27,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Test BFS rules and queue snapshots
+      - name: Test graph input, BFS and DFS rules
         run: npm test
       - name: Typecheck and build the production app
         run: npm run build
