@@ -24,11 +24,13 @@ test('restore flags and answers, apply the original deadline and clear the devic
   await start(page)
   await page.getByText('Next question', { exact: false }).click()
   await page.getByText('Flag for review').click()
-  await page.getByLabel('Queue after 1').fill('B C')
+  await page.getByLabel('Queue after 1', { exact: true }).fill('B C')
   await page.clock.fastForward(120000)
   await page.reload()
   await openExam(page)
-  await expect(page.getByLabel('Queue after 1')).toHaveValue('B C')
+  await expect(page.getByLabel('Queue after 1', { exact: true })).toHaveValue(
+    'B C',
+  )
   await expect(page.getByText('Unflag')).toBeVisible()
   await page.clock.fastForward(181000)
   await expect(page.locator('.exam-head')).toContainText('Time expired')
@@ -48,7 +50,7 @@ test('recommend the attempted mistake over blanks and start a single fresh topic
   await start(page)
   await page.getByLabel('BFS', { exact: true }).fill('ABCDEF')
   await page.getByText('Next question', { exact: false }).click()
-  await page.getByLabel('Queue after 1').fill('X')
+  await page.getByLabel('Queue after 1', { exact: true }).fill('X')
   await submit(page)
   await page.getByText('View study plan', { exact: false }).click()
   await expect(page.locator('.focus-card h2')).toHaveText('Queue & stack')
@@ -65,7 +67,9 @@ test('recommend the attempted mistake over blanks and start a single fresh topic
   await expect(
     page.getByLabel('Exam sections').getByRole('button'),
   ).toHaveCount(1)
-  await expect(page.getByLabel('Queue after 1')).toHaveValue('')
+  await expect(page.getByLabel('Queue after 1', { exact: true })).toHaveValue(
+    '',
+  )
   await page.reload()
   await page.getByText('Study plan', { exact: true }).click()
   await expect(page.locator('.rounds li')).toHaveCount(0)
