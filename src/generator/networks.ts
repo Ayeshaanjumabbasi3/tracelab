@@ -78,8 +78,10 @@ export function shortest(g: Weighted, source: string) {
   } else {
     const pending = new Set(g.nodes)
     while (pending.size) {
-      const v = [...pending].reduce((a, b) =>
-        dist.get(a)! <= dist.get(b)! ? a : b,
+      const [first, ...rest] = pending
+      const v = rest.reduce(
+        (a, b) => (dist.get(a)! <= dist.get(b)! ? a : b),
+        first,
       )
       pending.delete(v)
       order.push(v)

@@ -7,7 +7,9 @@
   margin: 8px 0 24px;
 }
 .generator h2 {
-  font: normal 27px Georgia;
+  font:
+    normal 27px Georgia,
+    serif;
   margin: 0;
 }
 .generator .row {

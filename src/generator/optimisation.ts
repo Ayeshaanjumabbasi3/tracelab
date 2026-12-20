@@ -1,6 +1,6 @@
 import { field, type Problem, type Random } from './model'
 const table = (rows: number, cols: number) =>
-  Array.from({ length: rows }, () => Array<number>(cols).fill(0))
+  Array.from({ length: rows }, () => new Array<number>(cols).fill(0))
 
 export function knapsack(r: Random, tier: number): Problem {
   const n = 4 + tier,
@@ -156,13 +156,11 @@ export function matrix(r: Random, tier: number): Problem {
   }
 }
 export function activities(r: Random, tier: number): Problem {
-  const items = r
-    .numbers(6 + 2 * tier, 0, 20)
-    .map((start, i) => ({
-      id: String.fromCodePoint(65 + i),
-      start,
-      end: start + r.int(2, 8),
-    }))
+  const items = r.numbers(6 + 2 * tier, 0, 20).map((start, i) => ({
+    id: String.fromCodePoint(65 + i),
+    start,
+    end: start + r.int(2, 8),
+  }))
   const ids: string[] = [],
     steps: string[] = []
   let until = 0
