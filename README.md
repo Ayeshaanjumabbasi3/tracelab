@@ -1,6 +1,23 @@
 # TraceLab
 
-TraceLab checks BFS and recursive DFS answers on graphs you draw or paste. Enter a full visit order or choose one node at a time. TraceLab stops at the first mistake so you can correct it without restarting.
+TraceLab generates practice papers across 18 algorithms. It also checks BFS and recursive DFS answers on graphs you draw or paste. Enter a full visit order or choose one node at a time. TraceLab stops at the first mistake so you can correct it without restarting.
+
+## Build a mixed practice paper
+
+Choose **Question generator**, select one or more topics, set the difficulty and generate 1–50 questions. The cap controls the length of one paper. **New inputs** builds another set. Every paper shuffles the selected topics in rounds. If you ask for fewer questions than topics, TraceLab samples a subset. Within a paper the same topic never repeats the same input.
+
+| Area | Topics | Example tasks |
+| --- | --- | --- |
+| Graphs | BFS, DFS, Dijkstra, Bellman-Ford, Prim, Kruskal | Trace a frontier, reconstruct a shortest route, give edge order and cost |
+| Sorting | Insertion, selection, bubble, quick and merge sort | Give intermediate array states using the specified pass and pivot rules |
+| Search and hashing | Binary search, linear probing, double hashing | Trace indices and count collisions |
+| Optimisation | 0/1 knapsack, longest common subsequence, matrix chain, activity selection | Fill selected DP cells, choose a split, identify an optimal schedule |
+
+Try code `TL1-5M9R-I-3-16` with **Load paper** for an example with every topic. A code captures the chosen topics, count, level and seed. Students can reproduce the same questions independently. The same inputs can occur across different papers. The generator uses topic-specific question formats and runs the algorithms on each new input.
+
+Use spaces or commas between values. Check your paper to see marks per field, reveal worked steps or retry missed questions. Valid alternative shortest paths and longest common subsequences are accepted. For Prim and Kruskal, enter the accepted edges in order. Either orientation of an undirected edge works.
+
+**Download PDF** saves a printable worksheet with space to answer. **Download solutions PDF** appears after grading. Mixed paper responses stay in the current session and do not enter the graph study plan.
 
 ## Take a graph exam
 
@@ -32,7 +49,7 @@ Saving is optional and intended for a personal device. It stores the current exa
 
 ## Share a paper
 
-Choose **Download questions** from Exam studio. You can use your own graph, a generated exam or a drill. The JSON contains vertices, edges, neighbour order, start and target, section names and a suggested time limit. It omits answers, marks, flags, answer keys and uploaded documents. Check vertex names before sharing.
+Use **Download PDF** for a printable blank exam. For a classmate who wants to reopen it in Exam studio, choose **Share editable paper (.json)**. You can use your own graph, a generated exam or a drill. The JSON contains vertices, edges, neighbour order, start and target, section names and a suggested time limit. It omits answers, marks, flags, answer keys and uploaded documents. Check vertex names before sharing.
 
 The recipient chooses **Exam studio → Open paper**, selects the JSON file and checks the graph and time limit. Files are limited to 128 KB. TraceLab validates them and calculates answers again in the browser. The short EX code recreates the full generated paper. Use the file to preserve a specific subset of sections.
 
@@ -114,7 +131,7 @@ The build includes TypeScript checks. Playwright serves the production build. On
 
 ## Offline edition
 
-Run `npm run portable` to build `portable/TraceLab-Day5.html`. Open it in a current desktop Chromium browser. The standalone page includes PDF rendering, the OCR worker and English model so it also works without a server. The regular web build loads the reader separately.
+Run `npm run portable` to build `portable/TraceLab-Day6.html`. Open it in a current desktop Chromium browser. The standalone page includes PDF rendering, the OCR worker and English model so it also works without a server. The regular web build loads the reader separately.
 
 ## Design
 
@@ -128,3 +145,11 @@ Run `npm run portable` to build `portable/TraceLab-Day5.html`. Open it in a curr
 ## Solo development
 
 Use a short-lived feature branch. Link a task to the pull request, describe the change and include a reproducible check. Inspect the diff and CI results before merging. Keep the discussion focused on real decisions, bugs and follow-up work.
+
+
+## Next development priorities
+
+- Extend the study plan to mixed papers and let students save incomplete mixed sets.
+- Support custom weighted graphs and step-by-step playback for the shortest-path and spanning-tree exercises.
+- Add further topics with their own graders and worked examples, including heaps, Huffman coding and string matching.
+- Collect classroom feedback, test accessibility with keyboard and screen readers and prepare a hosted release.
