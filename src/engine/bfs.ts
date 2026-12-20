@@ -13,14 +13,14 @@ export function check(
   moves: readonly string[],
 ) {
   if (!Object.hasOwn(graph.positions, start))
-    throw Error('Unknown start vertex')
+    throw new Error('Unknown start vertex')
   const result = traverse(
     fromExercise(graph),
     { ...initialRules, start },
     moves,
   )
   if (result.failure?.reason === 'order' || result.failure?.reason === 'depth')
-    throw Error('Unexpected DFS error')
+    throw new Error('Unexpected DFS error')
   return {
     visits: result.visits,
     queues: result.frames.map((f) => f.frontier),

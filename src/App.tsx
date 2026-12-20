@@ -457,7 +457,7 @@ export default function App() {
                   visit ? t('Your visit order', 'Apna jawab') : taskNames[task]
                 }
               />
-              <button className="primary">
+              <button type="submit" className="primary">
                 {visit
                   ? t('Check my trace', 'Check karein')
                   : t('Check answer', 'Jawab check karein')}

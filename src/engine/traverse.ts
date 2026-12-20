@@ -55,7 +55,7 @@ export function traverse(
     !g.adjacent.has(r.start) ||
     (r.scope === 'target' && !g.adjacent.has(r.target))
   )
-    throw Error('Invalid start or target')
+    throw new Error('Invalid start or target')
   type Failure = {
     node: string
     reason:
