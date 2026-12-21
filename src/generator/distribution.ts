@@ -51,3 +51,75 @@ export const radixProblem: Builder = (r, tier) => {
     steps: describe(frames),
   }
 }
+
+export function buckets(input: number[], size: number, width: number) {
+  const slot = (v: number) => Math.floor(v / width)
+  const bins = distribute(input, size, slot)
+  const frames: Frame[] = [
+    { caption: 'Input', values: input },
+    { caption: 'Bucket number for each input', values: input.map(slot) },
+  ]
+  const counts = bins.map((bin) => bin.length)
+  frames.push({
+    caption: 'Items per bucket',
+    values: counts,
+    labels: bins.map((_, i) => 'B' + i),
+  })
+  const output: number[] = []
+  bins.forEach((bin, i) => {
+    if (!bin.length) return
+    const values = [...bin].sort((a, b) => a - b)
+    frames.push({
+      caption: 'B' + i + ' received ' + bin.join(' ') + '. Sorted bucket',
+      values,
+    })
+    output.push(...values)
+  })
+  frames.push({ caption: 'Concatenate by bucket number', values: output })
+  return { bins, counts, frames, output }
+}
+
+export const bucketProblem: Builder = (r, tier) => {
+  const size = 4 + tier
+  const width = [10, 8, 12][tier]
+  const boundary = width * r.int(1, size - 1)
+  const input = r.shuffle([
+    boundary - 1,
+    boundary,
+    ...r.numbers(5 + tier * 3, 0, width * size - 1),
+  ])
+  const { bins, counts, frames, output } = buckets(input, size, width)
+  const candidates = bins.flatMap((bin, i) => (bin.length > 1 ? [i] : []))
+  const target = candidates[r.int(0, candidates.length - 1)]
+  return {
+    title: 'Bucket sort',
+    prompt:
+      'Use buckets B0 through B' +
+      (size - 1) +
+      '. Divide each value by ' +
+      width +
+      ' and round down for its bucket index. Preserve arrival order until each bucket is sorted. Concatenate in ascending bucket order.',
+    data: ['Input: ' + input.join(' ')],
+    fields: [
+      sequence(
+        'Sizes from B0 to B' + (size - 1),
+        counts,
+        'Include 0 for every empty bucket. A value on a boundary starts the next bucket.',
+      ),
+      sequence(
+        'B' + target + ' before sorting',
+        bins[target],
+        'Scan the original input from left to right and keep only items assigned to B' +
+          target +
+          '.',
+      ),
+      sequence(
+        'Sorted output',
+        output,
+        'Sort each bucket in ascending order, then join the buckets.',
+      ),
+    ],
+    frames,
+    steps: describe(frames),
+  }
+}
