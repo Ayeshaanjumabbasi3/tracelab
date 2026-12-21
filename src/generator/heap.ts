@@ -60,3 +60,37 @@ export const heapifyProblem: Builder = (r, tier) => {
     frames, steps: describe(frames),
   }
 }
+
+export function heapSort(input: number[]) {
+  const list = [...input]
+  const frames: Frame[] = [{caption:'Input', values: [...list]}]
+  buildChildren(list, 'max', frames)
+  sift(list, 0, list.length, 'max')
+  const built = [...list]
+  frames.push({caption:'Max-heap after repairing the root', values: built})
+  const extractions: number[][] = []
+  for (let end = list.length - 1; end > 0; end--) {
+    swap(list, 0, end)
+    sift(list, 0, end, 'max')
+    extractions.push([...list])
+    const caption = 'Extraction ' + (list.length - end) + ' fixes ' + list[end] + ' at index ' + end
+    frames.push({caption, values:[...list], fixedFrom: end === 1 ? 0 : end})
+  }
+  return { frames, built, extractions }
+}
+
+export const heapSortProblem: Builder = (r, tier) => {
+  const input = r.numbers(6 + tier * 2)
+  const { frames, built, extractions } = heapSort(input)
+  const pass = r.int(1 + tier, 1 + 2 * tier)
+  return {
+    title: 'Heap sort',
+    prompt: 'Sort ascending. Build a max-heap bottom up, from the last parent back to the root. Each extraction swaps the root with the last active item, shrinks the heap and sifts down. Give the entire array, including the sorted suffix.',
+    data: ['Input: ' + input.join(' ')],
+    fields: [
+      sequence('Initial max-heap', built, 'Process parents in decreasing index order. Always swap with the larger child if a swap is needed.'),
+      sequence('After extraction ' + pass, extractions[pass-1], 'Leave the final ' + pass + ' positions fixed when restoring the heap.'),
+    ],
+    frames, steps: describe(frames),
+  }
+}
