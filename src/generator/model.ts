@@ -1,9 +1,11 @@
+import type { Frame } from './trace'
 import type { Field, Question } from '../engine/paper'
 export type Link = { a: string; b: string; weight?: number }
 export type Network = { nodes: string[]; edges: Link[]; directed: boolean }
 export type Problem = Question & {
   data: string[]
   steps: string[]
+  frames?: Frame[]
   graph?: Network
 }
 export type Worksheet = {
