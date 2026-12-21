@@ -1,6 +1,8 @@
+import { Replay } from './Replay'
 import { useState } from 'react'
 import {
   allMask,
+  heapMask,
   buildPaper,
   catalogue,
   code,
@@ -18,7 +20,7 @@ const groups = [...new Set(catalogue.map(([group]) => group))]
 function Builder({ start }: { readonly start: (s: Spec) => void }) {
   const [mask, setMask] = useState(allMask)
   const [level, setLevel] = useState(3)
-  const [count, setCount] = useState('18')
+  const [count, setCount] = useState(String(catalogue.length))
   const [saved, setSaved] = useState('')
   const [error, setError] = useState('')
   const chosen = catalogue.filter((_, i) => mask & (1 << i)).length
@@ -42,6 +44,18 @@ function Builder({ start }: { readonly start: (s: Spec) => void }) {
             {mask === allMask ? 'Clear topics' : 'Select all'}
           </button>
         </div>
+        <button
+          type="button"
+          className="sort-preset"
+          onClick={() => {
+            setMask(heapMask)
+            setCount(
+              String(catalogue.filter((_, i) => heapMask & (1 << i)).length),
+            )
+          }}
+        >
+          Practise the five new topics
+        </button>
         {groups.map((group) => (
           <fieldset key={group}>
             <legend>{group}</legend>
@@ -195,6 +209,7 @@ function Card({ q, index, answers, write, graded }: Readonly<QuestionProps>) {
           </button>
           {show && (
             <div className="solution-trace">
+              {q.frames && <Replay frames={q.frames} topic={q.title} />}
               {q.fields.map((f) => (
                 <p key={f.label}>
                   <b>

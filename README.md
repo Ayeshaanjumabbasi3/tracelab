@@ -1,6 +1,6 @@
 # TraceLab
 
-TraceLab generates practice papers across 18 algorithms. It also checks BFS and recursive DFS answers on graphs you draw or paste. Enter a full visit order or choose one node at a time. TraceLab stops at the first mistake so you can correct it without restarting.
+TraceLab generates practice papers across 23 topics. It also checks BFS and recursive DFS answers on graphs you draw or paste. Enter a full visit order or choose one node at a time. TraceLab stops at the first mistake so you can correct it without restarting.
 
 ## Build a mixed practice paper
 
@@ -10,14 +10,27 @@ Choose **Question generator**, select one or more topics, set the difficulty and
 | --- | --- | --- |
 | Graphs | BFS, DFS, Dijkstra, Bellman-Ford, Prim, Kruskal | Trace a frontier, reconstruct a shortest route, give edge order and cost |
 | Sorting | Insertion, selection, bubble, quick and merge sort | Give intermediate array states using the specified pass and pivot rules |
+| Heaps and distribution sorts | Heapify, heap sort, counting sort, radix sort and bucket sort | Trace root moves, extractions, counts, digit passes and bucket arrivals |
 | Search and hashing | Binary search, linear probing, double hashing | Trace indices and count collisions |
 | Optimisation | 0/1 knapsack, longest common subsequence, matrix chain, activity selection | Fill selected DP cells, choose a split, identify an optimal schedule |
 
-Try code `TL1-5M9R-I-3-16` with **Load paper** for an example with every topic. A code captures the chosen topics, count, level and seed. Students can reproduce the same questions independently. The same inputs can occur across different papers. The generator uses topic-specific question formats and runs the algorithms on each new input.
+Try code `TL1-4ZSOV-N-3-16` with **Load paper** for an example with every topic. A code captures the chosen topics, count, level and seed. Students can reproduce the same questions independently. The same inputs can occur across different papers. The generator uses topic-specific question formats and runs the algorithms on each new input.
 
 Use spaces or commas between values. Check your paper to see marks per field, reveal worked steps or retry missed questions. Valid alternative shortest paths and longest common subsequences are accepted. For Prim and Kruskal, enter the accepted edges in order. Either orientation of an undirected edge works.
 
 **Download PDF** saves a printable worksheet with space to answer. **Download solutions PDF** appears after grading. Mixed paper responses stay in the current session and do not enter the graph study plan.
+
+## Practise heaps and distribution sorts
+
+In **Question generator**, choose **Practise the five new topics** and then **Generate paper**. This selects one question per new topic at your chosen difficulty. Load `TL1-4U6F4-5-3-7` to work through a reproducible set worth 12 marks. Older codes such as `TL1-5M9R-I-3-16` still load the original 18 topics.
+
+- **Heapify** asks for the path of the original root through a min-heap or max-heap and the resulting array. Use zero-based indices.
+- **Heap sort** asks for the bottom-up max-heap and the entire array after a specified extraction.
+- **Counting sort** checks frequency, inclusive cumulative counts and output. The hard tier includes a key range starting below zero.
+- **Radix sort** checks consecutive stable base-10 passes from the least significant digit. Missing leading digits count as zero.
+- **Bucket sort** checks all bucket sizes, one bucket in arrival order and the sorted output. Keep empty buckets in the size vector.
+
+Each array earns one mark. Enter values with spaces or commas, optionally in square brackets. After **Check paper** and confirmation, open **Show worked solution**. Use **Next step** or **Previous step** to replay the calculation. During heap extraction the tree shows only active elements. The green array cells show the sorted suffix. The solutions PDF lists the same states as text.
 
 ## Take a graph exam
 
@@ -131,7 +144,7 @@ The build includes TypeScript checks. Playwright serves the production build. On
 
 ## Offline edition
 
-Run `npm run portable` to build `portable/TraceLab-Day6.html`. Open it in a current desktop Chromium browser. The standalone page includes PDF rendering, the OCR worker and English model so it also works without a server. The regular web build loads the reader separately.
+Run `npm run portable` to build `portable/TraceLab-Day7.html`. Open it in a current desktop Chromium browser. The standalone page includes PDF rendering, the OCR worker and English model so it also works without a server. The regular web build loads the reader separately.
 
 ## Design
 
@@ -151,5 +164,5 @@ Use a short-lived feature branch. Link a task to the pull request, describe the 
 
 - Extend the study plan to mixed papers and let students save incomplete mixed sets.
 - Support custom weighted graphs and step-by-step playback for the shortest-path and spanning-tree exercises.
-- Add further topics with their own graders and worked examples, including heaps, Huffman coding and string matching.
+- Add further topics with their own graders and worked examples, including Huffman coding and string matching.
 - Collect classroom feedback, test accessibility with keyboard and screen readers and prepare a hosted release.

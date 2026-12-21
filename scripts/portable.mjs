@@ -40,4 +40,4 @@ html = html
       js.replaceAll(/<\/script/gi, String.raw`<\/script`) +
       '</script>',
   )
-writeFileSync('portable/TraceLab-Day6.html', html)
+writeFileSync('portable/TraceLab-Day7.html', html)

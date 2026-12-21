@@ -166,3 +166,52 @@
     font-size: 24px;
   }
 }
+.generator .sort-preset {
+  background: #103f38;
+  color: #f5ffe1;
+  align-self: start;
+}
+.sort-replay {
+  background: white;
+  padding: clamp(10px, 2vw, 20px);
+  border: 1px solid #bdd7ce;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+.sort-replay .toolbar {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sort-replay p {
+  margin: 10px 0;
+}
+.generator .heap-tree {
+  position: static;
+  display: block;
+  width: min(100%, 430px);
+  height: auto;
+  margin: 12px auto;
+}
+.sort-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.sort-cells > div {
+  display: grid;
+  text-align: center;
+  min-width: 64px;
+  background: #f1f6f3;
+  border: 1px solid #c1d7cd;
+  border-radius: 7px;
+  padding: 5px;
+  font: 17px/1.5 monospace;
+}
+.sort-cells small {
+  font: 12px/1.5 system-ui;
+}
+.sort-cells .fixed-cell {
+  background: #daf89f;
+  border-color: #7fa94d;
+}

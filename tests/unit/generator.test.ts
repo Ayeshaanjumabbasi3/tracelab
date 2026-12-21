@@ -9,7 +9,7 @@ import {
 import { sorting } from '../../src/generator/arrays'
 import { spanning, shortest } from '../../src/generator/networks'
 import { Random } from '../../src/generator/model'
-it('builds 2700 distinct exercises and checks every generated answer', () => {
+it('builds 150 distinct exercises per topic and checks every generated answer', () => {
   for (const [, title, gen] of catalogue) {
     const inputs = new Set<string>()
     const r = new Random(117)
@@ -30,7 +30,9 @@ it('replays exact papers, balances topics and blocks corrupt codes', () => {
   const a = buildPaper(settings)
   const b = buildPaper(readCode(code(settings)))
   expect(JSON.stringify(a)).toBe(JSON.stringify(b))
-  expect(new Set(a.questions.slice(0, 18).map((q) => q.title)).size).toBe(18)
+  expect(
+    new Set(a.questions.slice(0, catalogue.length).map((q) => q.title)).size,
+  ).toBe(catalogue.length)
   expect(buildPaper({ ...settings, seed: 7 }).questions[0].data).not.toEqual(
     a.questions[0].data,
   )
