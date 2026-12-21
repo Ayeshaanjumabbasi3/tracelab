@@ -25,6 +25,23 @@ export function customQuestion(
   const source = from.trim().toUpperCase()
   const target = to.trim().toUpperCase()
   const directed = method === 'Bellman-Ford'
+  const { nodes, edges } = readEdges(method, raw, directed)
+  const start = method === 'Kruskal' ? edges[0].a : source
+  if (!nodes.has(start))
+    throw new Error('Choose a starting vertex in your graph.')
+  const graph = {
+    nodes: [start, ...[...nodes].filter((n) => n !== start)],
+    directed,
+    edges,
+  }
+  if (method === 'Kruskal' || method === 'Prim')
+    return treeProblem(graph, method === 'Prim')
+  if (!nodes.has(target) || start === target)
+    throw new Error('Choose a different destination in your graph.')
+  return routeProblem(graph, target)
+}
+
+function readEdges(method: string, raw: string, directed: boolean) {
   const nodes = new Set<string>(),
     seen = new Set<string>()
   const edges: Edge[] = []
@@ -60,17 +77,5 @@ export function customQuestion(
   }
   if (nodes.size > 10 || edges.length > 20)
     throw new Error('Use up to 10 vertices and 20 edges.')
-  const start = method === 'Kruskal' ? edges[0].a : source
-  if (!nodes.has(start))
-    throw new Error('Choose a starting vertex in your graph.')
-  const graph = {
-    nodes: [start, ...[...nodes].filter((n) => n !== start)],
-    directed,
-    edges,
-  }
-  if (method === 'Kruskal' || method === 'Prim')
-    return treeProblem(graph, method === 'Prim')
-  if (!nodes.has(target) || start === target)
-    throw new Error('Choose a different destination in your graph.')
-  return routeProblem(graph, target)
+  return { nodes, edges }
 }

@@ -77,7 +77,7 @@ export function Backup({ student }: { readonly student: Learner }) {
           </>
         )}
       </div>
-      <p role="status">{message}</p>
+      <output>{message}</output>
     </div>
   )
 }

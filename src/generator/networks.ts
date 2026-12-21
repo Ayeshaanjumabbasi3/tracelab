@@ -87,7 +87,7 @@ export function shortest(g: Weighted, source: string) {
       )
       pending.delete(v)
       order.push(v)
-      for (const e of links) if (e.a === v && pending.has(e.b)) relax(e)
+      links.filter((e) => e.a === v && pending.has(e.b)).forEach(relax)
       snapshots.push([...dist.values()])
       steps.push('Settle ' + v + ' / ' + display(g.nodes, dist))
     }

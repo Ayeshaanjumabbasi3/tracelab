@@ -37,7 +37,7 @@ export async function account(req, env) {
   if (content.length > 800000)
     return response({ error: 'Backup too large.' }, 413)
   try {
-    if (!Array.isArray(JSON.parse(content).history)) throw new Error()
+    if (!Array.isArray(JSON.parse(content).history)) throw new Error('Expected study history.')
   } catch {
     return response({ error: 'Invalid data.' }, 400)
   }

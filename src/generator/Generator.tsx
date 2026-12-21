@@ -87,7 +87,7 @@ function Builder({
           >
             Apply request
           </button>
-          {problem && <p role="status">{problem}</p>}
+          {problem && <output>{problem}</output>}
         </div>
         <button
           type="button"

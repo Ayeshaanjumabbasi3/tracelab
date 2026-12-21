@@ -67,10 +67,10 @@ export function Coach({
       <button type="button" disabled={busy} onClick={explain}>
         {busy ? 'Explaining…' : 'Explain with on-device AI'}
       </button>
-      <p role="status">
+      <output>
         {note ||
           'Optional. Requires a browser with a ready local model. No student answers are sent to the model.'}
-      </p>
+      </output>
     </div>
   )
 }

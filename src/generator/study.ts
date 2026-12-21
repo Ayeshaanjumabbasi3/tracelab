@@ -145,7 +145,7 @@ export function plan(input: string, seed: number): Spec {
     throw new Error(
       'Mention an algorithm or group such as KMP, Dijkstra, greedy or sorting.',
     )
-  const n = text.match(/\b(\d+)\s*(questions?|problems?|exercises?|qs?)\b/)
+  const n = /\b(\d+)\s*(questions?|problems?|exercises?|qs?)\b/.exec(text)
   const count = n ? Number(n[1]) : ids.length
   if (count < 1 || count > 50) throw new Error('Choose 1 to 50 questions.')
   const level = ['easy', 'medium', 'hard'].findIndex((s) => words.has(s))
