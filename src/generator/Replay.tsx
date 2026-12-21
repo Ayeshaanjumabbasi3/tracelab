@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import type { Frame } from './trace'
 
 function position(i: number) {
@@ -56,6 +56,15 @@ function HeapTree({ values }: { readonly values: number[] }) {
 type Props = { readonly frames: Frame[]; readonly topic: string }
 export function Replay({ frames, topic }: Props) {
   const [index, setIndex] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => {
+    if (!playing) return
+    const tick = setTimeout(() => {
+      setIndex(index + 1)
+      if (index + 2 === frames.length) setPlaying(false)
+    }, 1300)
+    return () => clearTimeout(tick)
+  }, [playing, index, frames.length])
   const { caption, values, labels, fixedFrom = values.length } = frames[index]
   const heap = topic.startsWith('Heap')
   const kind = topic === 'Radix sort' ? 'Digit' : 'Key'
@@ -69,14 +78,23 @@ export function Replay({ frames, topic }: Props) {
         <div className="toolbar">
           <button
             type="button"
-            disabled={!index}
+            onClick={() => {
+              if (index === frames.length - 1) setIndex(0)
+              setPlaying(!playing)
+            }}
+          >
+            {playing ? 'Pause' : 'Play'}
+          </button>
+          <button
+            type="button"
+            disabled={!index || playing}
             onClick={() => setIndex(index - 1)}
           >
             Previous step
           </button>
           <button
             type="button"
-            disabled={index === frames.length - 1}
+            disabled={index === frames.length - 1 || playing}
             onClick={() => setIndex(index + 1)}
           >
             Next step
@@ -92,7 +110,7 @@ export function Replay({ frames, topic }: Props) {
               <small>
                 {label} {labels?.[i] ?? i}
               </small>
-              <b>{v}</b>
+              <b>{Number.isFinite(v) ? v : '∞'}</b>
             </div>
           ))}
         </div>

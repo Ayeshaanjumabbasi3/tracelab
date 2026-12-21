@@ -1,6 +1,6 @@
 # TraceLab
 
-TraceLab generates practice papers across 23 topics. It also checks BFS and recursive DFS answers on graphs you draw or paste. Enter a full visit order or choose one node at a time. TraceLab stops at the first mistake so you can correct it without restarting.
+TraceLab generates practice papers across 31 topics. It also checks BFS and recursive DFS answers on graphs you draw or paste. Enter a full visit order or choose one node at a time. TraceLab stops at the first mistake so you can correct it without restarting.
 
 ## Build a mixed practice paper
 
@@ -11,14 +11,30 @@ Choose **Question generator**, select one or more topics, set the difficulty and
 | Graphs | BFS, DFS, Dijkstra, Bellman-Ford, Prim, Kruskal | Trace a frontier, reconstruct a shortest route, give edge order and cost |
 | Sorting | Insertion, selection, bubble, quick and merge sort | Give intermediate array states using the specified pass and pivot rules |
 | Heaps and distribution sorts | Heapify, heap sort, counting sort, radix sort and bucket sort | Trace root moves, extractions, counts, digit passes and bucket arrivals |
+| Greedy | Huffman coding, fractional knapsack, job sequencing, coin change | Merge by frequency, pack by density, schedule jobs, compare greedy and optimal counts |
+| String matching | KMP, Rabin-Karp, naive matching, finite automata | Find overlapping starts, trace prefix tables and states, count comparisons and candidates |
 | Search and hashing | Binary search, linear probing, double hashing | Trace indices and count collisions |
 | Optimisation | 0/1 knapsack, longest common subsequence, matrix chain, activity selection | Fill selected DP cells, choose a split, identify an optimal schedule |
 
-Try code `TL1-4ZSOV-N-3-16` with **Load paper** for an example with every topic. A code captures the chosen topics, count, level and seed. Students can reproduce the same questions independently. The same inputs can occur across different papers. The generator uses topic-specific question formats and runs the algorithms on each new input.
+Try code `TL1-ZIK0ZJ-V-3-16` with **Load paper** for an example with every topic. A code captures the chosen topics, count, level and seed. Students can reproduce the same questions independently. The same inputs can occur across different papers. The generator uses topic-specific question formats and runs the algorithms on each new input.
 
 Use spaces or commas between values. Check your paper to see marks per field, reveal worked steps or retry missed questions. Valid alternative shortest paths and longest common subsequences are accepted. For Prim and Kruskal, enter the accepted edges in order. Either orientation of an undirected edge works.
 
-**Download PDF** saves a printable worksheet with space to answer. **Download solutions PDF** appears after grading. Mixed paper responses stay in the current session and do not enter the graph study plan.
+**Download PDF** saves a printable worksheet with space to answer. **Download solutions PDF** appears after grading. Mixed papers use **My progress** independently of the BFS/DFS study plan.
+
+## Learning studio
+
+1. Open **Question generator**. Load `TL1-ZDK8AO-8-3-8` to try the eight greedy and string questions for 20 marks, or type “Give me 8 hard questions on KMP and Huffman” and choose **Apply request**. This parser recognises supported topic names, common abbreviations, counts and difficulty. Check the highlighted topics before generating.
+2. **Custom question** accepts Dijkstra, Bellman-Ford, Prim and Kruskal edge lists, e.g. one line each for `A B 3`, `B C 1` and `A C 5`. Use up to 10 vertices and 20 edges. Bellman-Ford uses directed edges. The other three use undirected edges. For matching, enter text of up to 30 letters A–D and a pattern of up to 8. Use **Play** after grading for supported weighted graph and sorting traces.
+3. Under **My progress**, open a nickname before generating a paper. Guest work is temporary. Named profiles save one draft with **Save and exit** and keep the latest 50 graded results in browser storage. Local profiles are visible to others using this browser. Open the same nickname to resume. A timed paper keeps its original deadline even during a break. Expired drafts are graded on reopening.
+4. After grading, review the first missed field. Worked solutions are local. The optional AI button runs only with a ready browser LanguageModel and does not download one. The model receives the question and checked solution. It cannot change marks. The adaptive drill uses the lowest scoring topic over up to ten recent first submissions. Below 50% is easy, 50–79% medium and 80% or higher hard. Retries do not add a history entry.
+5. Open **Teacher** and paste an assignment code to prepare a worksheet and marking key. Share the code. Students should open distinct nicknames before starting and send their **Download submission** JSON files after grading. Import the files together for a class CSV. TraceLab rebuilds the paper and grades answers again. Reports stay in memory until you leave this view. This is for formative practice. The solution key is accessible to students and the timer is client-side.
+
+## Hosted account backups
+
+The offline build works without a server. The hosted edition uses a private Sites deployment. In **My progress**, an explicit backup stores the named profile, draft and history under the signed-in account. Restore under the same nickname. Delete remote and browser copies separately. No updates are sent automatically.
+
+For the hosted build set `VITE_TRACELAB_HOSTED=1` and run `npm run build`. Serve the generated assets from the client directory, substitute the JSON-encoded index HTML for the quoted placeholder in `hosting/index.js`, and use the `DB` binding and migration in `hosting/drizzle`. Use the handler only behind the trusted Sites identity layer. Never trust a user-supplied identity header on a standalone server.
 
 ## Practise heaps and distribution sorts
 
@@ -144,7 +160,7 @@ The build includes TypeScript checks. Playwright serves the production build. On
 
 ## Offline edition
 
-Run `npm run portable` to build `portable/TraceLab-Day7.html`. Open it in a current desktop Chromium browser. The standalone page includes PDF rendering, the OCR worker and English model so it also works without a server. The regular web build loads the reader separately.
+Run `npm run portable` to build `portable/TraceLab-Day14.html`. Open it in a current desktop Chromium browser. The standalone page includes PDF rendering, the OCR worker and English model so it also works without a server. The regular web build loads the reader separately.
 
 ## Design
 
@@ -162,7 +178,6 @@ Use a short-lived feature branch. Link a task to the pull request, describe the 
 
 ## Next development priorities
 
-- Extend the study plan to mixed papers and let students save incomplete mixed sets.
-- Support custom weighted graphs and step-by-step playback for the shortest-path and spanning-tree exercises.
-- Add further topics with their own graders and worked examples, including Huffman coding and string matching.
-- Collect classroom feedback, test accessibility with keyboard and screen readers and prepare a hosted release.
+- Add more alphabets and practice topics with their own graders and worked examples.
+- Collect classroom feedback and evaluate keyboard and screen-reader workflows.
+- Keep access to hosted profiles private unless the site owner chooses an audience.

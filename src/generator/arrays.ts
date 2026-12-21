@@ -76,6 +76,10 @@ export function sortProblem(r: Random, tier: number, name: Sort): Problem {
     b = r.int(a + 1, passes.length)
   return {
     title: name,
+    frames: [input, ...passes].map((values, i) => ({
+      caption: i ? 'Pass ' + i : 'Input',
+      values,
+    })),
     prompt:
       'Sort in ascending order. ' +
       instructions[name] +

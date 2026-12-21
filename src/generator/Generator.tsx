@@ -1,5 +1,9 @@
-import { Replay } from './Replay'
-import { useState } from 'react'
+import { Card } from './Card'
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { LearnerPanel, useLearner, type Learner } from './Learner'
+import { Teacher } from './Teacher'
+import { Own } from './Own'
+import { plan, score as grade, download, type Draft } from './study'
 import {
   allMask,
   heapMask,
@@ -13,18 +17,31 @@ import {
 } from './build'
 import { freshSeed } from '../engine/practice'
 import { PdfButton } from './PdfButton'
-import type { Problem, Worksheet } from './model'
+import type { Worksheet } from './model'
 import './generator.css'
 
 const groups = [...new Set(catalogue.map(([group]) => group))]
-function Builder({ start }: { readonly start: (s: Spec) => void }) {
+function Builder({
+  start,
+}: {
+  readonly start: (s: Spec, minutes?: number) => void
+}) {
+  const [minutes, setMinutes] = useState('0')
+  const [prompt, setPrompt] = useState('')
+  const [problem, setProblem] = useState('')
   const [mask, setMask] = useState(allMask)
   const [level, setLevel] = useState(3)
   const [count, setCount] = useState(String(catalogue.length))
   const [saved, setSaved] = useState('')
   const [error, setError] = useState('')
   const chosen = catalogue.filter((_, i) => mask & (1 << i)).length
-  const valid = Number.isInteger(+count) && +count >= 1 && +count <= maxCount
+  const valid =
+    Number.isInteger(+minutes) &&
+    +minutes >= 0 &&
+    +minutes <= 180 &&
+    Number.isInteger(+count) &&
+    +count >= 1 &&
+    +count <= maxCount
   function replay() {
     try {
       start(readCode(saved))
@@ -44,6 +61,34 @@ function Builder({ start }: { readonly start: (s: Spec) => void }) {
             {mask === allMask ? 'Clear topics' : 'Select all'}
           </button>
         </div>
+        <div className="ask">
+          <label>
+            <span>Describe your practice set</span>
+            <input
+              maxLength={240}
+              value={prompt}
+              placeholder="Give me 8 hard questions on KMP and Huffman"
+              onChange={(e) => setPrompt(e.target.value)}
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              try {
+                const spec = plan(prompt, 0)
+                setLevel(spec.level)
+                setCount(String(spec.count))
+                setMask(spec.mask)
+                setProblem('Review the selected topics before generating.')
+              } catch (e) {
+                setProblem((e as Error).message)
+              }
+            }}
+          >
+            Apply request
+          </button>
+          {problem && <output>{problem}</output>}
+        </div>
         <button
           type="button"
           className="sort-preset"
@@ -54,7 +99,7 @@ function Builder({ start }: { readonly start: (s: Spec) => void }) {
             )
           }}
         >
-          Practise the five new topics
+          Practise the five new topics · Heaps and distribution sorts
         </button>
         {groups.map((group) => (
           <fieldset key={group}>
@@ -103,6 +148,16 @@ function Builder({ start }: { readonly start: (s: Spec) => void }) {
               ))}
             </select>
           </label>
+          <label>
+            <span>Mock exam minutes (0 for untimed)</span>
+            <input
+              type="number"
+              value={minutes}
+              min="0"
+              max="180"
+              onChange={(e) => setMinutes(e.target.value)}
+            />
+          </label>
           <p>
             Choose 1–{maxCount} questions. Generate another paper any time for
             new inputs.
@@ -117,7 +172,7 @@ function Builder({ start }: { readonly start: (s: Spec) => void }) {
             type="button"
             disabled={!chosen || !valid}
             onClick={() =>
-              start({ mask, level, count: +count, seed: freshSeed() })
+              start({ mask, level, count: +count, seed: freshSeed() }, +minutes)
             }
           >
             Generate paper →
@@ -142,93 +197,12 @@ function Builder({ start }: { readonly start: (s: Spec) => void }) {
           </button>
           {error && <p role="alert">{error}</p>}
           <small>
-            A code restores the questions. Your answers stay in this session.
+            A code restores the questions. Use Save and exit to keep a draft in
+            your profile.
           </small>
         </section>
       </aside>
     </div>
-  )
-}
-type QuestionProps = {
-  q: Problem
-  index: number
-  answers: string[]
-  write: (j: number, v: string) => void
-  graded: boolean
-}
-function Card({ q, index, answers, write, graded }: Readonly<QuestionProps>) {
-  const [show, setShow] = useState(false)
-  return (
-    <section className="generated-question">
-      <div className="row">
-        <h2>
-          {index + 1}. {q.title}
-        </h2>
-        <small>{q.fields.length} marks</small>
-      </div>
-      <p>{q.prompt}</p>
-      <div className="input-data">
-        {q.data.map((row) => (
-          <p key={row}>{row}</p>
-        ))}
-      </div>
-      <div className="generated-fields">
-        {q.fields.map((field, j) => (
-          <div key={field.label}>
-            <label>
-              <span>{field.label}</span>
-              <input
-                maxLength={600}
-                autoComplete="off"
-                spellCheck={false}
-                value={answers[j]}
-                readOnly={graded}
-                onChange={(e) => write(j, e.target.value)}
-              />
-            </label>
-            {graded && (
-              <strong
-                className={
-                  field.check(answers[j]) ? 'right-answer' : 'missed-answer'
-                }
-              >
-                {field.check(answers[j]) ? 'Correct' : 'Missed'}
-              </strong>
-            )}
-          </div>
-        ))}
-      </div>
-      {graded && (
-        <div>
-          <button
-            type="button"
-            aria-expanded={show}
-            onClick={() => setShow(!show)}
-          >
-            {show ? 'Hide solution' : 'Show worked solution'}
-          </button>
-          {show && (
-            <div className="solution-trace">
-              {q.frames && <Replay frames={q.frames} topic={q.title} />}
-              {q.fields.map((f) => (
-                <p key={f.label}>
-                  <b>
-                    {f.label} · {f.example}
-                  </b>
-                  <br />
-                  {f.why}
-                </p>
-              ))}
-              <ol>
-                {q.steps.map((s, i) => (
-                  <li key={i + '-' + s}>{s}</li>
-                ))}
-              </ol>
-            </div>
-          )}
-        </div>
-      )}
-    </section>
   )
 }
 type QuizProps = {
@@ -236,15 +210,75 @@ type QuizProps = {
   sheet: Worksheet
   reset: () => void
   again: () => void
+  student: Learner
+  end: number
+  draft?: Draft
 }
-function Quiz({ spec, sheet, reset, again }: Readonly<QuizProps>) {
-  const [answers, setAnswers] = useState(() =>
-    sheet.questions.map((q) => q.fields.map(() => '')),
+function Quiz({
+  spec,
+  sheet,
+  reset,
+  again,
+  student,
+  end,
+  draft,
+}: Readonly<QuizProps>) {
+  const [answers, setAnswers] = useState(
+    () => draft?.answers ?? sheet.questions.map((q) => q.fields.map(() => '')),
   )
   const [graded, setGraded] = useState(false)
   const [hidden, setHidden] = useState<number[]>([])
   const [confirm, setConfirm] = useState('')
   const [copied, setCopied] = useState('')
+  const [now, setNow] = useState(Date.now)
+  const [retry, setRetry] = useState(false)
+  const finished = useRef(false)
+  const timeLeft = Math.max(0, Math.ceil((end - now) / 1000))
+  const finish = useCallback(() => {
+    if (finished.current) return
+    finished.current = true
+    setGraded(true)
+    setConfirm('')
+    if (!retry) {
+      const history = [
+        ...student.book.history,
+        { paper: code(spec), time: Date.now(), scores: grade(sheet, answers) },
+      ].slice(-50)
+      const saved = student.book.draft
+      student.save({
+        history,
+        draft: saved?.paper === code(spec) ? undefined : saved,
+      })
+    }
+  }, [student, answers, spec, sheet, retry])
+  useEffect(() => {
+    if (!end || graded || retry) return
+    const tick = () => {
+      const t = Date.now()
+      setNow(t)
+      if (t >= end) finish()
+    }
+    tick()
+    const id = setInterval(tick, 500)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [end, graded, finish, retry])
+  function save() {
+    student.save({
+      ...student.book,
+      draft: { paper: code(spec), answers, end },
+    })
+    reset()
+  }
+  function submit() {
+    download(
+      'TraceLab-' + student.name + '.json',
+      JSON.stringify({ name: student.name, paper: code(spec), answers }),
+    )
+  }
   const flat = answers.flat()
   const filled = flat.filter((s) => s.trim()).length
   const marks = sheet.questions.map(
@@ -253,6 +287,10 @@ function Quiz({ spec, sheet, reset, again }: Readonly<QuizProps>) {
   )
   const score = marks.reduce((a, b) => a + b, 0)
   function write(i: number, j: number, v: string) {
+    if (end && !retry && Date.now() >= end) {
+      finish()
+      return
+    }
     setAnswers((previous) =>
       previous.map((row, k) =>
         k === i ? row.map((s, c) => (c === j ? v : s)) : row,
@@ -270,10 +308,11 @@ function Quiz({ spec, sheet, reset, again }: Readonly<QuizProps>) {
   function proceed() {
     if (confirm === 'new') again()
     else if (confirm === 'reset') reset()
-    else if (confirm === 'grade') {
-      setGraded(true)
-      setConfirm('')
-    } else {
+    else if (confirm === 'grade') finish()
+    else if (confirm === 'save') save()
+    else {
+      setRetry(true)
+      finished.current = false
       setAnswers(
         answers.map((row, i) =>
           marks[i] === row.length ? row : row.map(() => ''),
@@ -310,6 +349,21 @@ function Quiz({ spec, sheet, reset, again }: Readonly<QuizProps>) {
         </div>
         <div className="toolbar">
           <PdfButton sheet={sheet} />
+          {!graded && !retry && (
+            <button
+              type="button"
+              onClick={() =>
+                student.book.draft && !draft ? setConfirm('save') : save()
+              }
+            >
+              Save and exit
+            </button>
+          )}
+          {graded && !retry && (
+            <button type="button" onClick={submit}>
+              Download submission (.json)
+            </button>
+          )}
           {graded && <PdfButton sheet={sheet} solutions />}
           <button type="button" onClick={copy}>
             Copy code
@@ -323,7 +377,7 @@ function Quiz({ spec, sheet, reset, again }: Readonly<QuizProps>) {
         </div>
         {copied && <small>{copied}</small>}
         <small>
-          Use spaces or commas between values. Save the code before refreshing.
+          Use spaces or commas between values. Save and exit before refreshing.
           PDF questions contain no answers.
         </small>
       </section>
@@ -340,12 +394,19 @@ function Quiz({ spec, sheet, reset, again }: Readonly<QuizProps>) {
         ),
       )}
       <section className="grade-bar" aria-label="Paper actions">
+        {!!end && !graded && !retry && (
+          <b role="timer">
+            {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, '0')}{' '}
+            left
+          </b>
+        )}
         {confirm ? (
           <>
             <b>
+              {confirm === 'save' ? 'Replace your previous saved paper?' : ''}
               {confirm === 'grade'
                 ? 'Submit with ' + (flat.length - filled) + ' blank fields?'
-                : 'Replace the current answers?'}
+                : confirm !== 'save' && 'Replace the current answers?'}
             </b>
             <div className="toolbar">
               <button type="button" className="primary" onClick={proceed}>
@@ -384,34 +445,76 @@ function Quiz({ spec, sheet, reset, again }: Readonly<QuizProps>) {
     </>
   )
 }
+
+const tabs = ['Papers', 'Custom question', 'My progress', 'Teacher']
 export function Generator({ visible }: { readonly visible: boolean }) {
-  const [quiz, setQuiz] = useState<{ spec: Spec; sheet: Worksheet }>()
+  const student = useLearner()
+  const [tab, setTab] = useState(tabs[0])
+  const [quiz, setQuiz] = useState<{
+    spec: Spec
+    sheet: Worksheet
+    end: number
+    draft?: Draft
+  }>()
   const [error, setError] = useState('')
-  function start(spec: Spec) {
+  function start(spec: Spec, minutes = 0, draft?: Draft) {
     try {
-      setQuiz({ spec, sheet: buildPaper(spec) })
+      const end = draft?.end ?? (minutes ? Date.now() + minutes * 60000 : 0)
+      setQuiz({ spec, sheet: buildPaper(spec), end, draft })
+      setTab(tabs[0])
       setError('')
     } catch (e) {
       setError((e as Error).message)
     }
   }
+  function resume() {
+    const d = student.book.draft
+    if (d) start(readCode(d.paper), 0, d)
+  }
   if (!visible && !quiz) return null
   return (
     <div className="generator" hidden={!visible}>
       <p className="eyebrow">
-        Question generator / {catalogue.length} algorithms
+        Question generator / {catalogue.length} algorithms / {student.name}
       </p>
-      <h1>{quiz ? 'Your practice paper' : 'Build a practice paper'}</h1>
-      {error && <p role="alert">{error}</p>}
+      <h1>{quiz ? 'Your practice paper' : 'Learning studio'}</h1>
+      {(error || student.notice) && (
+        <p role="alert">{error || student.notice}</p>
+      )}
       {quiz ? (
         <Quiz
           key={code(quiz.spec)}
           {...quiz}
+          student={student}
           reset={() => setQuiz(undefined)}
           again={() => start({ ...quiz.spec, seed: freshSeed() })}
         />
       ) : (
-        <Builder start={start} />
+        <>
+          <div className="toolbar studio-tabs">
+            {tabs.map((t) => (
+              <button
+                type="button"
+                key={t}
+                aria-pressed={tab === t}
+                onClick={() => setTab(t)}
+              >
+                {t}
+              </button>
+            ))}
+            {student.book.draft && tab === tabs[0] && (
+              <button type="button" onClick={resume}>
+                Resume saved paper
+              </button>
+            )}
+          </div>
+          {tab === tabs[0] && <Builder start={start} />}
+          {tab === tabs[1] && <Own />}
+          {tab === tabs[2] && (
+            <LearnerPanel student={student} start={start} resume={resume} />
+          )}
+          {tab === tabs[3] && <Teacher />}
+        </>
       )}
     </div>
   )

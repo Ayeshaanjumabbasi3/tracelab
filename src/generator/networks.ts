@@ -9,7 +9,7 @@ import { parseGraph } from '../engine/graph'
 import { initialRules, traverse } from '../engine/traverse'
 
 export type Edge = { a: string; b: string; weight: number }
-type Weighted = Omit<Network, 'edges'> & { edges: Edge[] }
+export type Weighted = Omit<Network, 'edges'> & { edges: Edge[] }
 function network(r: Random, tier: number, negative: boolean): Weighted {
   const nodes = r
     .shuffle([...'ABCDEFGHJKLMNPQRSTUVWXYZ'])
@@ -55,6 +55,7 @@ export function shortest(g: Weighted, source: string) {
   const dist = new Map(g.nodes.map((n) => [n, n === source ? 0 : Infinity]))
   const steps: string[] = []
   const order: string[] = []
+  const snapshots: number[][] = []
   const links = arcs(g)
   function relax({ a, b, weight }: Edge) {
     const cost = dist.get(a)! + weight
@@ -65,6 +66,7 @@ export function shortest(g: Weighted, source: string) {
   if (g.directed) {
     for (let i = 1; i < g.nodes.length; i++) {
       const changes = links.filter(relax)
+      snapshots.push([...dist.values()])
       steps.push(
         'Pass ' +
           i +
@@ -85,11 +87,16 @@ export function shortest(g: Weighted, source: string) {
       )
       pending.delete(v)
       order.push(v)
-      for (const e of links) if (e.a === v && pending.has(e.b)) relax(e)
+      links.filter((e) => e.a === v && pending.has(e.b)).forEach(relax)
+      snapshots.push([...dist.values()])
       steps.push('Settle ' + v + ' / ' + display(g.nodes, dist))
     }
   }
-  return { dist, steps, order }
+  if (links.some((e) => dist.get(e.a)! + e.weight < dist.get(e.b)!))
+    throw new Error(
+      'A reachable negative cycle prevents finite shortest distances.',
+    )
+  return { dist, steps, order, snapshots }
 }
 function validRoute(g: Weighted, dest: string, cost: number, input: string) {
   const path = [...input.toUpperCase().replaceAll(/->|→|[\s,]/g, '')]
@@ -112,21 +119,33 @@ function validRoute(g: Weighted, dest: string, cost: number, input: string) {
   )
 }
 function oneRoute(g: Weighted, dest: string, dist: Map<string, number>) {
-  const route = [dest],
-    links = arcs(g)
-  while (route[0] !== g.nodes[0]) {
-    const edge = links.find(
-      (e) => e.b === route[0] && dist.get(e.a)! + e.weight === dist.get(e.b),
-    )!
-    route.unshift(edge.a)
+  const links = arcs(g)
+  const seen = new Set<string>()
+  function find(v: string): string[] | undefined {
+    if (v === g.nodes[0]) return [v]
+    if (seen.has(v)) return undefined
+    seen.add(v)
+    for (const e of links) {
+      if (e.b !== v || dist.get(e.a)! + e.weight !== dist.get(v)) continue
+      const before = find(e.a)
+      if (before) return [...before, v]
+    }
+    return undefined
   }
+  const route = find(dest)
+  if (!route) throw new Error('No route from the source to this destination.')
   return route
 }
 export function routes(r: Random, tier: number, negative: boolean): Problem {
   const graph = network(r, tier, negative)
-  const { nodes } = graph
-  const { dist, steps, order } = shortest(graph, nodes[0])
-  const dest = nodes[r.int(1, nodes.length - 1)]
+  return routeProblem(graph, graph.nodes[r.int(1, graph.nodes.length - 1)])
+}
+export function routeProblem(graph: Weighted, dest: string): Problem {
+  const { nodes, directed: negative } = graph
+  const { dist, steps, order, snapshots } = shortest(graph, nodes[0])
+  if (!Number.isFinite(dist.get(dest)))
+    throw new Error('The destination is unreachable. Check edge directions.')
+
   const route = nodesField(
     'One shortest path',
     oneRoute(graph, dest, dist),
@@ -152,12 +171,17 @@ export function routes(r: Random, tier: number, negative: boolean): Problem {
       ),
     )
   return {
+    frames: snapshots.map((values, i) => ({
+      values,
+      caption: steps[i].split(' / ')[0],
+      labels: nodes,
+    })),
     title: negative ? 'Bellman-Ford' : 'Dijkstra',
     graph,
     prompt:
       'Find all distances from ' +
       nodes[0] +
-      ' and a shortest path to ' +
+      ' (use inf for unreachable vertices) and a shortest path to ' +
       dest +
       '. ' +
       (negative
@@ -207,6 +231,9 @@ export function spanning(g: Weighted, prim: boolean) {
 }
 export function mst(r: Random, tier: number, prim: boolean): Problem {
   const graph = network(r, tier, false)
+  return treeProblem(graph, prim)
+}
+export function treeProblem(graph: Weighted, prim: boolean): Problem {
   const { taken, total, steps } = spanning(graph, prim)
   const sequence = field(
     'Accepted edges',
@@ -226,6 +253,11 @@ export function mst(r: Random, tier: number, prim: boolean): Problem {
     )
   }
   return {
+    frames: taken.map((_, i) => ({
+      caption: steps[i],
+      values: taken.slice(0, i + 1).map((e) => e.weight),
+      labels: taken.slice(0, i + 1).map(edgeName),
+    })),
     title: prim ? 'Prim' : 'Kruskal',
     graph,
     prompt:
@@ -233,7 +265,7 @@ export function mst(r: Random, tier: number, prim: boolean): Problem {
       (prim
         ? 'Start at ' + graph.nodes[0] + '. '
         : 'Scan edges by increasing weight. ') +
-      'List accepted edges in order as pairs such as AB CD, then give the cost.',
+      'Break equal weights by input order. List accepted edges in order as pairs such as AB CD, then give the cost.',
     data: ['Undirected edges: ' + edgeList(graph)],
     fields: [
       { ...sequence, check },
