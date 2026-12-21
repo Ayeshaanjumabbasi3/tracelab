@@ -1,3 +1,4 @@
+import { ExportAttempt } from './Exchange'
 import { useState } from 'react'
 import { type Attempt, type Change, clock, report } from '../engine/exam'
 import type { Question, Field } from '../engine/paper'
@@ -127,6 +128,7 @@ export function Sheet({ attempt: a, send, ur }: Readonly<SheetProps>) {
       >
         Print blank worksheet
       </button>
+      <ExportAttempt attempt={a} />
       <progress aria-label="Fields answered" value={count} max={flat.length} />
       <div className="exam-grid">
         <Reference paper={paper} />
@@ -222,6 +224,7 @@ export function Sheet({ attempt: a, send, ur }: Readonly<SheetProps>) {
 }
 
 type ResultsProps = {
+  openPlan: () => void
   attempt: Attempt
   retry: () => void
   reset: () => void
@@ -230,6 +233,7 @@ type ResultsProps = {
 export function Results({
   attempt: a,
   retry,
+  openPlan,
   reset,
   ur,
 }: Readonly<ResultsProps>) {
@@ -253,11 +257,15 @@ export function Results({
         </div>
       </div>
       <div className="toolbar review-tools">
+        <button type="button" onClick={openPlan}>
+          {ur ? 'Mera plan' : 'View study plan'} →
+        </button>
         {missed > 0 && (
           <button type="button" className="primary" onClick={retry}>
             Retry missed sections ({missed})
           </button>
         )}
+        <ExportAttempt attempt={a} />
         <button type="button" onClick={reset}>
           New exam
         </button>

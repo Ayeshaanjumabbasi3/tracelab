@@ -11,11 +11,13 @@ test('mark partial work, print safely, return to a flagged section and retry mis
   await page.getByLabel('BFS', { exact: true }).fill('ABCDEF')
   await page.getByLabel('DFS', { exact: true }).fill('ABDECF')
   await page.getByText('Next question', { exact: false }).click()
-  await page.getByLabel('Queue after 1').fill('B C')
+  await page.getByLabel('Queue after 1', { exact: true }).fill('B C')
   await page.getByText('Flag for review').click()
   await page.getByText('Solve', { exact: true }).click()
   await page.getByText('Exam studio', { exact: true }).click()
-  await expect(page.getByLabel('Queue after 1')).toHaveValue('B C')
+  await expect(page.getByLabel('Queue after 1', { exact: true })).toHaveValue(
+    'B C',
+  )
   await expect(page.getByLabel('Section 2 Queue & stack flagged')).toBeVisible()
   await page.emulateMedia({ media: 'print' })
   const paper = page.locator('.paper-copy')
@@ -30,7 +32,9 @@ test('mark partial work, print safely, return to a flagged section and retry mis
   await expect(page.getByText('1. Visit orders · 2/2')).toBeVisible()
   await expect(paper).toContainText('ABCDEF')
   await page.getByText('Retry missed sections (5)').click()
-  await expect(page.getByLabel('Queue after 1')).toHaveValue('')
+  await expect(page.getByLabel('Queue after 1', { exact: true })).toHaveValue(
+    '',
+  )
   await expect(page.getByLabel('Section 1 Queue & stack')).toBeVisible()
 })
 test('validate codes and expire an exam while another tab is open', async ({

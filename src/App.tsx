@@ -34,7 +34,7 @@ export default function App() {
   const [custom, setCustom] = useState<Graph>()
   const [index, setIndex] = useState(0)
   const [view, setView] = useState<
-    'solve' | 'import' | 'compare' | 'practice' | 'exam'
+    'solve' | 'import' | 'compare' | 'practice' | 'exam' | 'plan'
   >('solve')
   const [challenge, setChallenge] = useState<Challenge>()
   const [generated, setGenerated] = useState<Graph>()
@@ -330,44 +330,48 @@ export default function App() {
       </header>
       <main className="wrap">
         <nav className="tabs" aria-label="Workspace">
-          {(['solve', 'import', 'compare', 'practice', 'exam'] as const).map(
-            (item, i) => (
-              <button
-                type="button"
-                key={item}
-                aria-pressed={view === item}
-                onClick={() => {
-                  setEditing(false)
-                  if (item === 'compare') progress.assisted()
-                  setView(item)
-                }}
-              >
-                {
-                  (ur
-                    ? [
-                        'Hal karein',
-                        'Sawaal daalein',
-                        'Muqabla',
-                        'Practice',
-                        'Imtihaan',
-                      ]
-                    : [
-                        'Solve',
-                        'Import question',
-                        'Compare BFS & DFS',
-                        'Practice lab',
-                        'Exam studio',
-                      ])[i]
-                }
-              </button>
-            ),
-          )}
+          {(
+            ['solve', 'import', 'compare', 'practice', 'exam', 'plan'] as const
+          ).map((item, i) => (
+            <button
+              type="button"
+              key={item}
+              aria-pressed={view === item}
+              onClick={() => {
+                setEditing(false)
+                if (item === 'compare') progress.assisted()
+                setView(item)
+              }}
+            >
+              {
+                (ur
+                  ? [
+                      'Hal karein',
+                      'Sawaal daalein',
+                      'Muqabla',
+                      'Practice',
+                      'Imtihaan',
+                      'Study plan',
+                    ]
+                  : [
+                      'Solve',
+                      'Import question',
+                      'Compare BFS & DFS',
+                      'Practice lab',
+                      'Exam studio',
+                      'Study plan',
+                    ])[i]
+              }
+            </button>
+          ))}
         </nav>
         <Studio
           graph={g}
           rules={rules}
           ur={ur}
           active={view === 'exam'}
+          plan={view === 'plan'}
+          navigate={setView}
           onBegin={() => progress.assisted()}
         />
         {view === 'import' && (
