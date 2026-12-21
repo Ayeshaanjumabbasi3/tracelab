@@ -32,7 +32,7 @@ function HeapTree({ values }: { readonly values: number[] }) {
         )
       })}
       {nodes.map(({ x, y, i, value }) => (
-        <g key={i} transform={'translate(' + x + ' ' + y + ')'}>
+        <g key={value} transform={'translate(' + x + ' ' + y + ')'}>
           <circle
             r={19}
             fill={i === 0 ? '#daf89f' : '#103f38'}
@@ -58,7 +58,8 @@ export function Replay({ frames, topic }: Props) {
   const [index, setIndex] = useState(0)
   const { caption, values, labels, fixedFrom = values.length } = frames[index]
   const heap = topic.startsWith('Heap')
-  const label = labels ? (topic === 'Radix sort' ? 'Digit' : 'Key') : 'Index'
+  const kind = topic === 'Radix sort' ? 'Digit' : 'Key'
+  const label = labels ? kind : 'Index'
   return (
     <div className="sort-replay">
       <div className="row">

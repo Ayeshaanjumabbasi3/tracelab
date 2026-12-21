@@ -79,3 +79,36 @@ test('select a single topic and generate new inputs at phone width', async ({
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(350)
 })
+
+test('focus on the five new topics and step through a heap on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 350, height: 760 })
+  await page.goto('/')
+  await page.getByText('Question generator', { exact: true }).click()
+  await page
+    .getByRole('button', { name: 'Practise the five new topics' })
+    .click()
+  await expect(page.getByLabel('Questions per paper')).toHaveValue('5')
+  await expect(page.locator('.topic-pills [aria-pressed=true]')).toHaveCount(5)
+  await page.getByText('Generate paper', { exact: false }).click()
+  const cards = page.locator('.generated-question')
+  await expect(cards).toHaveCount(5)
+  await expect(page.getByText('Show worked solution')).toHaveCount(0)
+  await pdf(page)
+  await page.getByRole('button', { name: 'Check paper' }).click()
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click()
+  const heap = cards.filter({ hasText: 'Heap sort' })
+  await heap.getByText('Show worked solution').click()
+  const tree = heap.locator('.heap-tree')
+  await expect(tree).toBeVisible()
+  await expect(tree).toHaveCSS('position', 'static')
+  const next = heap.getByText('Next step')
+  await next.click()
+  await expect(heap.locator('.sort-replay')).toContainText('Step 2 of')
+  await heap.getByText('Previous step').click()
+  await expect(heap.getByText('Previous step')).toBeDisabled()
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(350)
+})
