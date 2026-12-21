@@ -7,6 +7,8 @@ import { heapifyProblem, heapSortProblem } from './heap'
 import { countingProblem } from './counting'
 import { radixProblem, bucketProblem } from './distribution'
 
+import { coding, fractional, jobs, coins } from './greedy'
+import { methods, matching } from './matching'
 const heapGroup = 'Heaps & distribution sorts'
 // Append new entries so existing codes keep the same topic positions.
 export const catalogue: readonly [string, string, Builder][] = [
@@ -33,13 +35,22 @@ export const catalogue: readonly [string, string, Builder][] = [
   [heapGroup, 'Counting sort', countingProblem],
   [heapGroup, 'Radix sort', radixProblem],
   [heapGroup, 'Bucket sort', bucketProblem],
+  ['Greedy algorithms', 'Huffman coding', coding],
+  ['Greedy algorithms', 'Fractional knapsack', fractional],
+  ['Greedy algorithms', 'Job sequencing', jobs],
+  ['Greedy algorithms', 'Coin change', coins],
+  ...methods.map((method): [string, string, Builder] => [
+    'String matching',
+    method,
+    (r, t) => matching(r, t, method),
+  ]),
 ]
 export const heapMask = catalogue.reduce(
   (mask, [group], i) => (group === heapGroup ? mask | (1 << i) : mask),
   0,
 )
 export const levels = ['Easy', 'Medium', 'Hard', 'Mixed']
-export const allMask = (1 << catalogue.length) - 1
+export const allMask = 2 ** catalogue.length - 1
 export type Spec = { mask: number; count: number; level: number; seed: number }
 export const maxCount = 50
 export function code(s: Spec) {

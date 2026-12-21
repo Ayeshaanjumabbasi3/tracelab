@@ -57,13 +57,11 @@ export const coding: Builder = (r, t) => {
   }
 }
 export const fractional: Builder = (r, t) => {
-  const items = r
-    .numbers(4 + t, 2, 18)
-    .map((density, i) => ({
-      id: String.fromCodePoint(65 + i),
-      density,
-      w: r.int(3, 18),
-    }))
+  const items = r.numbers(4 + t, 2, 18).map((density, i) => ({
+    id: String.fromCodePoint(65 + i),
+    density,
+    w: r.int(3, 18),
+  }))
   const order = [...items].sort((a, b) => b.density - a.density)
   const cut = r.int(1, items.length - 1)
   const part = r.int(1, order[cut].w - 1)
@@ -152,13 +150,11 @@ export function schedule(
   return { slots, profit, steps }
 }
 export const jobs: Builder = (r, t) => {
-  const list = r
-    .numbers(5 + t * 2, 8, 99)
-    .map((profit, i) => ({
-      id: String.fromCodePoint(65 + i),
-      profit,
-      deadline: r.int(1, 3 + t),
-    }))
+  const list = r.numbers(5 + t * 2, 8, 99).map((profit, i) => ({
+    id: String.fromCodePoint(65 + i),
+    profit,
+    deadline: r.int(1, 3 + t),
+  }))
   const { slots, profit, steps } = schedule(list)
   return {
     title: 'Job sequencing',
@@ -207,9 +203,12 @@ export function change(coins: number[], amount: number) {
 export const coins: Builder = (r, t) => {
   const middle = r.int(4, 25 + t * 6)
   const trap = r.int(0, 1) === 1
-  const amount = trap ? 2 * middle : r.int(12, 55 + t * 20)
   const high = trap ? r.int(middle + 2, 2 * middle - 1) : middle + r.int(1, 12)
-  const values = [high, middle, 1]
+  const amount = trap
+    ? 2 * middle + high * r.int(0, 4)
+    : r.int(high, high + 60 + t * 20)
+  const extra = r.int(2, middle - 1)
+  const values = [high, middle, extra, 1]
   const { greedy, optimal } = change(values, amount)
   return {
     title: 'Coin change',

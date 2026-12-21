@@ -22,7 +22,7 @@ it('builds 150 distinct exercises per topic and checks every generated answer', 
         expect(f.check('')).toBe(false)
       }
     }
-    expect(inputs.size).toBe(150)
+    expect(inputs.size, title).toBe(150)
   }
 }, 30000)
 it('replays exact papers, balances topics and blocks corrupt codes', () => {
