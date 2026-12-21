@@ -255,3 +255,16 @@
   font: bold 18px monospace;
   color: #963917;
 }
+.coach {
+  padding: 16px;
+  background: #fff;
+  border-left: 4px solid #147856;
+  margin-bottom: 16px;
+  border-radius: 8px;
+}
+.coach button {
+  margin: 10px 0;
+}
+.coach [role='status'] {
+  font-size: 14px;
+}

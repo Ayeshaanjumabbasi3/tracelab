@@ -1,3 +1,4 @@
+import { Coach } from './Coach'
 import { useState } from 'react'
 import { Replay } from './Replay'
 import type { Problem } from './model'
@@ -67,6 +68,7 @@ export function Card({
           </button>
           {show && (
             <div className="solution-trace">
+              <Coach question={q} answers={answers} />
               {q.frames && <Replay frames={q.frames} topic={q.title} />}
               {q.fields.map((f) => (
                 <p key={f.label}>

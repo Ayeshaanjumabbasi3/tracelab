@@ -132,7 +132,11 @@ export function plan(input: string, seed: number): Spec {
     const name = title.toLowerCase().replaceAll('-', ' ')
     const match =
       text.includes(name) ||
-      words.has(group.split(' ')[0].toLowerCase()) ||
+      (group !== 'Search & hashing' &&
+        words.has(group.split(' ')[0].toLowerCase())) ||
+      (group === 'Search & hashing' &&
+        words.has('hashing') &&
+        title !== 'Binary search') ||
       (name.endsWith(' sort') && words.has(name.split(' ')[0])) ||
       alias[title]?.some((a) => words.has(a))
     return match ? [i] : []
