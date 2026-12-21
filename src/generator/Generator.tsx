@@ -1,3 +1,4 @@
+import { Replay } from './Replay'
 import { useState } from 'react'
 import {
   allMask,
@@ -208,6 +209,7 @@ function Card({ q, index, answers, write, graded }: Readonly<QuestionProps>) {
           </button>
           {show && (
             <div className="solution-trace">
+              {q.frames && <Replay frames={q.frames} topic={q.title} />}
               {q.fields.map((f) => (
                 <p key={f.label}>
                   <b>
