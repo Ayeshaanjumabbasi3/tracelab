@@ -17,7 +17,8 @@ export function sequence(label: string, values: number[], why: string) {
     ...target,
     check: (answer: string) => {
       const raw = answer.trim()
-      const content = raw.startsWith('[') && raw.endsWith(']') ? raw.slice(1,-1) : raw
+      const content =
+        raw.startsWith('[') && raw.endsWith(']') ? raw.slice(1, -1) : raw
       return target.check(content)
     },
   }

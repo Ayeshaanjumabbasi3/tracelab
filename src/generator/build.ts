@@ -3,6 +3,11 @@ import { walk, mst, routes } from './networks'
 import { binary, probing, sortProblem } from './arrays'
 import { knapsack, lcs, matrix, activities } from './optimisation'
 
+import { heapifyProblem, heapSortProblem } from './heap'
+import { countingProblem } from './counting'
+import { radixProblem, bucketProblem } from './distribution'
+
+const heapGroup = 'Heaps & distribution sorts'
 // Append new entries so existing codes keep the same topic positions.
 export const catalogue: readonly [string, string, Builder][] = [
   ['Graphs', 'BFS', (r, t) => walk(r, t, false)],
@@ -23,7 +28,16 @@ export const catalogue: readonly [string, string, Builder][] = [
   ['Optimisation', 'Longest common subsequence', lcs],
   ['Optimisation', 'Matrix chain', matrix],
   ['Optimisation', 'Activity selection', activities],
+  [heapGroup, 'Heapify', heapifyProblem],
+  [heapGroup, 'Heap sort', heapSortProblem],
+  [heapGroup, 'Counting sort', countingProblem],
+  [heapGroup, 'Radix sort', radixProblem],
+  [heapGroup, 'Bucket sort', bucketProblem],
 ]
+export const heapMask = catalogue.reduce(
+  (mask, [group], i) => (group === heapGroup ? mask | (1 << i) : mask),
+  0,
+)
 export const levels = ['Easy', 'Medium', 'Hard', 'Mixed']
 export const allMask = (1 << catalogue.length) - 1
 export type Spec = { mask: number; count: number; level: number; seed: number }
