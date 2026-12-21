@@ -1,3 +1,4 @@
+import { Backup } from './Backup'
 import { useState } from 'react'
 import {
   adaptive,
@@ -151,6 +152,7 @@ export function LearnerPanel({ student, start, resume }: Props) {
         >
           Create or open profile
         </button>
+        {name !== guest && <Backup key={name} student={student} />}
         {name !== guest && (
           <>
             <button
