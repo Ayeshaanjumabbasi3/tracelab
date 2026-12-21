@@ -1,0 +1,270 @@
+.generator {
+  padding-bottom: 50px;
+  overflow-wrap: anywhere;
+}
+.generator h1 {
+  font-size: clamp(32px, 4vw, 48px);
+  margin: 8px 0 24px;
+}
+.generator h2 {
+  font:
+    normal 27px Georgia,
+    serif;
+  margin: 0;
+}
+.generator .row {
+  flex-wrap: wrap;
+}
+.generator .eyebrow {
+  margin: 0 0 7px;
+}
+.builder {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.builder fieldset {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 4px 0;
+  padding: 0;
+  min-width: 0;
+}
+.builder legend {
+  font-weight: 700;
+  padding: 0 10px 0 0;
+}
+.topic-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 13px;
+}
+.topic-pills button {
+  font-size: 14px;
+  min-height: 42px;
+  padding: 6px 12px;
+}
+.topic-pills [aria-pressed='true'] {
+  background: #def2e7;
+  border-color: #73af92;
+  color: #103f36;
+}
+.topic-pills [aria-pressed='true']::before {
+  content: '✓ ';
+  color: #066348;
+}
+.generator .make-card {
+  background: #103f38;
+  color: white;
+  gap: 14px;
+}
+.make-card small {
+  color: #def6a8;
+  font: 700 12px monospace;
+  letter-spacing: 1px;
+}
+.make-card button {
+  background: #daf89f;
+  min-height: 49px;
+}
+.make-card p {
+  font-size: 14px;
+  color: #e0f3e6;
+}
+.generator label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+}
+.generator input,
+.generator select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #a4bcb5;
+  border-radius: 9px;
+  background: white;
+  color: #133e38;
+  font: 16px system-ui;
+}
+.replay,
+.generated-question,
+.grade-bar {
+  margin-top: 16px;
+}
+.generator .input-data,
+.solution-trace {
+  border-radius: 12px;
+  padding: 16px;
+  background: #ebf3ed;
+  line-height: 1.65;
+}
+.input-data,
+.solution-trace li,
+.paper-bar code {
+  font: 600 15px/1.7 monospace;
+}
+.paper-bar code {
+  user-select: all;
+}
+.generated-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 14px;
+}
+.generated-question p {
+  line-height: 1.65;
+}
+.solution-trace {
+  margin-top: 14px;
+}
+.solution-trace p + p {
+  margin-top: 12px;
+}
+.solution-trace ol {
+  padding-left: 24px;
+}
+.right-answer {
+  color: #007354;
+}
+.missed-answer {
+  color: #ae3811;
+}
+.grade-bar {
+  position: sticky;
+  bottom: 8px;
+  box-shadow: 0 4px 22px #12382515;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+}
+.grade-bar a {
+  color: var(--green);
+}
+@media (max-width: 800px) {
+  .builder {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .generator section {
+    padding: 16px;
+  }
+  .generator .grade-bar {
+    padding: 12px;
+    gap: 8px;
+  }
+  .topic-pills button {
+    font-size: 13px;
+  }
+  .generator h2 {
+    font-size: 24px;
+  }
+}
+.generator .sort-preset {
+  background: #103f38;
+  color: #f5ffe1;
+  align-self: start;
+}
+.sort-replay {
+  background: white;
+  padding: clamp(10px, 2vw, 20px);
+  border: 1px solid #bdd7ce;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+.sort-replay .toolbar {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sort-replay p {
+  margin: 10px 0;
+}
+.generator .heap-tree {
+  position: static;
+  display: block;
+  width: min(100%, 430px);
+  height: auto;
+  margin: 12px auto;
+}
+.sort-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.sort-cells > div {
+  display: grid;
+  text-align: center;
+  min-width: 64px;
+  background: #f1f6f3;
+  border: 1px solid #c1d7cd;
+  border-radius: 7px;
+  padding: 5px;
+  font: 17px/1.5 monospace;
+}
+.sort-cells small {
+  font: 12px/1.5 system-ui;
+}
+.sort-cells .fixed-cell {
+  background: #daf89f;
+  border-color: #7fa94d;
+}
+.studio-tabs {
+  margin: 0 0 20px;
+  flex-wrap: wrap;
+}
+.studio-tabs [aria-pressed='true'] {
+  background: #103f38;
+  color: white;
+}
+.generator .ask {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: #eff6ef;
+  border-radius: 12px;
+}
+.generator .ask button {
+  justify-self: start;
+}
+.generator textarea {
+  color: #103f38;
+  width: 100%;
+  font: 16px/1.6 monospace;
+  padding: 12px;
+  border: 1px solid #98b7ab;
+  border-radius: 12px;
+}
+.generator progress {
+  width: 100%;
+  accent-color: #057453;
+  height: 15px;
+}
+.generator summary {
+  font-weight: 600;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.generator [role='timer'] {
+  font: bold 18px monospace;
+  color: #963917;
+}
+.coach {
+  padding: 16px;
+  background: #fff;
+  border-left: 4px solid #147856;
+  margin-bottom: 16px;
+  border-radius: 8px;
+}
+.coach button {
+  margin: 10px 0;
+}
+.coach [role='status'] {
+  font-size: 14px;
+}
