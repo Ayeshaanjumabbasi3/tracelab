@@ -142,7 +142,7 @@ export function matchProblem(title: Method, text: string, p: string): Problem {
   }
   const result = run()
   const fields = [result.question]
-  if ('goal' in result)
+  if ('goal' in result && typeof result.goal === 'number')
     fields.unshift(
       field(
         'Pattern hash',
