@@ -48,7 +48,9 @@ export function customQuestion(
       throw new Error(
         'Dijkstra requires nonnegative weights. Try directed Bellman-Ford.',
       )
-    const pair = directed ? a + b : [a, b].sort().join('')
+    const pair = directed
+      ? a + b
+      : [a, b].sort((x, y) => x.localeCompare(y, 'en')).join('')
     if (seen.has(pair))
       throw new Error('Remove the duplicate edge ' + a + b + '.')
     seen.add(pair)

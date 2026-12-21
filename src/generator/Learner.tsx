@@ -135,7 +135,7 @@ export function LearnerPanel({ student, start, resume }: Props) {
           name.
         </p>
         <label>
-          Student nickname
+          <span>Student nickname</span>
           <input
             maxLength={30}
             value={input}

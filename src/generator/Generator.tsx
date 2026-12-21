@@ -63,7 +63,7 @@ function Builder({
         </div>
         <div className="ask">
           <label>
-            Describe your practice set
+            <span>Describe your practice set</span>
             <input
               maxLength={240}
               value={prompt}
@@ -149,7 +149,7 @@ function Builder({
             </select>
           </label>
           <label>
-            Mock exam minutes (0 for untimed)
+            <span>Mock exam minutes (0 for untimed)</span>
             <input
               type="number"
               value={minutes}
@@ -377,7 +377,7 @@ function Quiz({
         </div>
         {copied && <small>{copied}</small>}
         <small>
-          Use spaces or commas between values. Save the code before refreshing.
+          Use spaces or commas between values. Save and exit before refreshing.
           PDF questions contain no answers.
         </small>
       </section>

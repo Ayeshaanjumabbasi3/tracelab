@@ -18,7 +18,9 @@ export function prefix(pattern: string) {
 }
 function scan(text: string, pattern: string, automaton: boolean) {
   const lps = prefix(pattern)
-  const symbols = [...new Set(text + pattern)].sort()
+  const symbols = [...new Set(text + pattern)].sort((x, y) =>
+    x.localeCompare(y, 'en'),
+  )
   const table = Array.from({ length: pattern.length + 1 }, (_, i) =>
     symbols.map((c) => fallback(pattern, lps, i, c)),
   )

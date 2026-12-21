@@ -76,7 +76,7 @@ export function Teacher() {
         can also open the marking key.
       </p>
       <label>
-        Assignment code
+        <span>Assignment code</span>
         <input
           value={input}
           maxLength={48}
@@ -114,7 +114,7 @@ export function Teacher() {
             ))}
           </details>
           <label>
-            Import student submissions (.json)
+            <span>Import student submissions (.json)</span>
             <input
               type="file"
               multiple

@@ -68,7 +68,7 @@ export function Own() {
     <section>
       <h2>Use your own input</h2>
       <label>
-        Algorithm for custom question
+        <span>Algorithm for custom question</span>
         <select
           value={method}
           onChange={(e) => {
@@ -84,7 +84,7 @@ export function Own() {
       {string ? (
         <>
           <label>
-            Text (A–D, up to 30 letters)
+            <span>Text (A–D, up to 30 letters)</span>
             <input
               value={text}
               maxLength={30}
@@ -92,7 +92,7 @@ export function Own() {
             />
           </label>
           <label>
-            Pattern (1–8 letters)
+            <span>Pattern (1–8 letters)</span>
             <input
               value={pattern}
               maxLength={8}
@@ -115,7 +115,7 @@ export function Own() {
           <div className="generated-fields">
             {method !== 'Kruskal' && (
               <label>
-                Starting vertex
+                <span>Starting vertex</span>
                 <input
                   maxLength={1}
                   value={from}
@@ -125,7 +125,7 @@ export function Own() {
             )}
             {(method === 'Dijkstra' || method === 'Bellman-Ford') && (
               <label>
-                Destination vertex
+                <span>Destination vertex</span>
                 <input
                   maxLength={1}
                   value={to}

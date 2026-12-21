@@ -28,7 +28,12 @@ export function huffman(freq: number[]) {
         weight,
     )
     total += weight
-    pool.push({ weight, name: [...left.name, ...right.name].sort().join('') })
+    pool.push({
+      weight,
+      name: [...left.name, ...right.name]
+        .sort((x, y) => x.localeCompare(y, 'en'))
+        .join(''),
+    })
   }
   return { bits, steps, total }
 }
@@ -126,9 +131,9 @@ export const fractional: Builder = (r, t) => {
 export function schedule(
   jobs: { id: string; profit: number; deadline: number }[],
 ) {
-  const slots = Array<string>(Math.max(...jobs.map((v) => v.deadline))).fill(
-    '-',
-  )
+  const slots = new Array<string>(
+    Math.max(...jobs.map((v) => v.deadline)),
+  ).fill('-')
   let profit = 0
   const steps: string[] = []
   for (const job of [...jobs].sort((a, b) => b.profit - a.profit)) {
