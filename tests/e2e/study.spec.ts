@@ -82,7 +82,7 @@ test('download and preview a paper without responses and reject a damaged file',
   await start(page)
   await page.getByLabel('BFS', { exact: true }).fill('PRIVATEANSWER')
   const download = page.waitForEvent('download')
-  await page.getByText('Download questions', { exact: true }).click()
+  await page.getByText('Share editable paper (.json)', { exact: true }).click()
   const bytes = await readFile(await (await download).path())
   expect(bytes.toString()).not.toMatch(
     /PRIVATEANSWER|"answers"|"flags"|"example"/,

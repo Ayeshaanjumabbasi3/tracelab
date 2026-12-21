@@ -246,8 +246,8 @@ export function Setup({ graph, rules, begin, ur }: Readonly<SetupProps>) {
                 minutes={minutes}
               />
               <small>
-                Share the graph, timing and questions only. Classmates can open
-                the file using Open paper.
+                Use PDF for printing. Choose JSON to reopen the questions in
+                TraceLab. Neither file includes answers.
               </small>
             </div>
           )}
